@@ -1,4 +1,4 @@
-# Souqly — AI Marketplace (AliExpress-style, with an AI agent)
+# Souqly — AI Marketplace
 
 Buyers shop across many sellers; sellers run shops and list products; the
 platform takes a commission per sale. An AI shopping agent searches the whole
@@ -34,7 +34,7 @@ Then open:
 
 ## Mobile experience
 
-AliExpress-app-style on phones (<768px), desktop unchanged:
+App-style on phones (<768px), desktop unchanged:
 
 - **Bottom tab bar**: Home, Categories, raised center **AI Chat** button,
   Cart with live item badge, Account. Safe-area aware; hidden on `/chat`

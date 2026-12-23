@@ -1,8 +1,8 @@
 # Souqly — AI Marketplace Specification
 
-AliExpress-style buy/sell marketplace with AI included. This replaces the
-earlier store-builder SaaS direction (Elias clarified 2026-12-23: "I want a
-saas website to buy/sell products like aliexpress but need to include AI").
+Buy/sell marketplace with AI included: sellers list products, buyers buy,
+the platform takes commission, and an AI agent helps shoppers across all
+sellers.
 
 ## 1. Model
 

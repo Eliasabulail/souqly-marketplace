@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /* =====================================================================
- * Souqly — AliExpress-style AI marketplace (placeholder brand name).
+ * Souqly — AI marketplace (placeholder brand name).
  * Buyers shop across all sellers; sellers run shops; the platform takes
  * a commission per sale. AI shopping agent across the whole catalog.
  * ===================================================================== */

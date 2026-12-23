@@ -24,7 +24,7 @@ export function PageMain({ children }: { children: ReactNode }) {
 }
 
 /**
- * AliExpress-style mobile tab bar: Home, Categories, raised AI Chat in the
+ * Mobile tab bar: Home, Categories, raised AI Chat in the
  * center, Cart with live badge, Account. Mobile only (<768px).
  */
 export function BottomNav() {

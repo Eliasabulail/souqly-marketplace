@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Souqly",
   },
   description:
-    "AliExpress-style marketplace with an AI agent: shop across many sellers, personalized gifts with instant delivery, Cash on Delivery for physical products.",
+    "Marketplace with an AI agent: shop across many sellers, personalized gifts with instant delivery, Cash on Delivery for physical products.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Souqly" },
   openGraph: {
