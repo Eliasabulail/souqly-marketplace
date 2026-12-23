@@ -30,7 +30,7 @@ import {
 
 /**
  * Runtime data layer. Demo mode: in-memory marketplace seed (4 seller shops,
- * 24 products) so everything runs with zero keys. With DATABASE_URL set, the
+ * 300 products) so everything runs with zero keys. With DATABASE_URL set, the
  * Drizzle schema (db/schema.ts) + seed script provide the same tables in
  * Supabase PostgreSQL; write paths still run here in this phase (see README).
  */
@@ -54,7 +54,7 @@ export class DataService {
 
   constructor() {
     this.logger.warn(
-      "Data layer: in-memory marketplace demo (4 shops, 24 products). Set DATABASE_URL + run seed for Supabase persistence.",
+      "Data layer: in-memory marketplace demo (4 shops, 300 products). Set DATABASE_URL + run seed for Supabase persistence.",
     );
   }
 

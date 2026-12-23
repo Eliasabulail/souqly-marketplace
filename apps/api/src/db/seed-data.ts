@@ -12,8 +12,10 @@ import type {
   SubOrder,
 } from "@ai-store/shared";
 import { DEFAULT_COMMISSION_RATE } from "@ai-store/shared";
+import { buildExtraSeedProducts } from "./seed-catalog";
 
-/* Demo seed for the marketplace. 4 seller shops, 24 products, seeded
+/* Demo seed for the marketplace. 4 seller shops, 300 products (24
+ * hand-written + generated catalog), seeded
  * orders/reviews so buyer, seller and admin dashboards have real data. */
 
 export interface SeedUser extends AuthUser {
@@ -711,6 +713,16 @@ export const seedProducts: Product[] = [
     shippingCents: 0,
     tags: ["kids", "night light", "stars", "projector", "bedroom"],
     attributes: { Modes: "8 colors", Timer: "Yes", Remote: "Included" },
+  }),
+  /* Generated catalog listings (see seed-catalog.ts) — brings the demo
+   * catalog to 300 products for search/pagination testing. */
+  ...buildExtraSeedProducts().map((extra) => {
+    const shop = seedShops.find((candidate) => candidate.slug === extra.shopSlug)!;
+    const { shopSlug: _shopSlug, personalized, ...input } = extra;
+    return product(shop, {
+      ...input,
+      personalizationFields: personalized ? [nameField, messageField] : [],
+    });
   }),
 ];
 
