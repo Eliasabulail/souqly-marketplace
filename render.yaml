@@ -1,0 +1,52 @@
+# Render Blueprint — Souqly marketplace API (NestJS) on the free plan.
+# Deploy: Render Dashboard → New → Blueprint → connect this repo.
+# Full walkthrough + warnings: DEPLOY.md
+#
+# Notes:
+# - Render injects PORT; the API reads it (config/env.ts, PORT > API_PORT).
+# - --prod=false: TypeScript is a devDependency and is needed to build,
+#   even though NODE_ENV=production.
+# - sync: false vars are prompted for at Blueprint creation and can be
+#   left blank; blank = feature off / demo mode.
+services:
+  - type: web
+    name: souqly-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --prod=false &&
+      pnpm --filter @ai-store/shared build &&
+      pnpm --filter @ai-store/api build
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Production safety gate: demo auth / demo-pay default OFF in
+      # production. Set to "true" ONLY for a private test deploy —
+      # demo accounts (password demo1234) are public knowledge.
+      - key: ALLOW_DEMO_AUTH
+        sync: false
+      - key: ALLOW_DEMO_PAY
+        sync: false
+      # Exact Vercel web origin, e.g. https://souqly.vercel.app
+      # (no trailing slash). Set after the Vercel deploy, then redeploy.
+      - key: WEB_ORIGIN
+        sync: false
+      # Optional integrations — leave blank until you have real keys.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: PADDLE_API_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false

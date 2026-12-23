@@ -1,0 +1,36 @@
+import { BadRequestException, Body, Controller, Module, Post, Res } from "@nestjs/common";
+import type { Response } from "express";
+import { ChatRequestSchema } from "@ai-store/shared";
+import { Public } from "../auth/auth.module";
+import { CatalogModule } from "../catalog/catalog.module";
+import { AgentService } from "./agent.service";
+
+@Controller()
+export class ChatController {
+  constructor(private readonly agent: AgentService) {}
+
+  /** POST /chat/stream — marketplace-wide AI shopping agent, SSE events:
+   *  token | products | cart | done | error. Optional shopSlug scopes it. */
+  @Public()
+  @Post("chat/stream")
+  async stream(@Body() body: unknown, @Res() res: Response) {
+    const parsed = ChatRequestSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
+    for await (const event of this.agent.stream(parsed.data)) {
+      res.write(`data: ${JSON.stringify(event)}\n\n`);
+    }
+    res.end();
+  }
+}
+
+@Module({
+  imports: [CatalogModule],
+  controllers: [ChatController],
+  providers: [AgentService],
+  exports: [AgentService],
+})
+export class ChatModule {}

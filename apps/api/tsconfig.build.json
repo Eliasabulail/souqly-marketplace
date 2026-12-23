@@ -1,0 +1,1 @@
+{ "exclude": ["src/db/seed.ts", "src/__tests__"], "extends": "./tsconfig.json" }
