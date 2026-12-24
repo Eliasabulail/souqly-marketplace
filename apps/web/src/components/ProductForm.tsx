@@ -30,7 +30,7 @@ export function ProductForm({ existing }: { existing?: Product }) {
   const [form, setForm] = useState({
     title: existing?.title ?? "",
     description: existing?.description ?? "",
-    categorySlug: existing?.categorySlug ?? "personalized-gifts",
+    categorySlug: existing?.categorySlug ?? "fashion-accessories",
     priceUsd: existing ? String(existing.priceCents / 100) : "",
     compareAtUsd: existing?.compareAtCents ? String(existing.compareAtCents / 100) : "",
     stock: existing?.stock ?? 100,

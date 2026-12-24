@@ -8,11 +8,11 @@ import { useCart } from "@/stores/cart";
 import { useMounted } from "@/lib/use-mounted";
 
 const CATEGORY_LINKS = [
-  { slug: "personalized-gifts", name: "🎁 Personalized Gifts" },
+  { slug: "fashion-accessories", name: "👜 Fashion" },
   { slug: "home-living", name: "🏠 Home & Living" },
   { slug: "electronics-accessories", name: "🔌 Electronics" },
-  { slug: "fashion-accessories", name: "👜 Fashion" },
-  { slug: "kids", name: "🧸 Kids" },
+  { slug: "beauty-care", name: "💄 Beauty & Care" },
+  { slug: "groceries", name: "🛒 Groceries" },
 ];
 
 export function Header() {

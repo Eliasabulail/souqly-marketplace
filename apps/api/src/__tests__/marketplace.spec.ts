@@ -24,10 +24,10 @@ describe("marketplace core rules", () => {
   const homenestSeller = () => data.publicUser(data.userByEmail("seller2@demo.souqly.app")!);
 
   it("computes commission and seller earnings from catalog prices, not client input", () => {
-    const product = data.productBySlugOrId("p-birthday-poster")!;
+    const product = data.productBySlugOrId("p-dummy-8")!;
     const order = orders.createOrder({
       email: "buyer@example.com",
-      paymentMethod: "paddle",
+      paymentMethod: "stripe",
       items: [{ productId: product.id, quantity: 2, personalization: {} }],
       // A malicious client price must be ignored (stripped by Zod).
       totalCents: 1,
@@ -45,8 +45,8 @@ describe("marketplace core rules", () => {
       email: "buyer@example.com",
       paymentMethod: "stripe",
       items: [
-        { productId: "p-birthday-poster", quantity: 1, personalization: {} },
-        { productId: "p-led-strip", quantity: 1, personalization: {} },
+        { productId: "p-dummy-8", quantity: 1, personalization: {} },
+        { productId: "p-dummy-47", quantity: 1, personalization: {} },
       ],
     });
     expect(order.subOrders).toHaveLength(2);
@@ -54,12 +54,20 @@ describe("marketplace core rules", () => {
   });
 
   it("enforces payment-method rules by product type", () => {
+    const digital = seller.createProduct(giftoraSeller(), {
+      title: "Digital Gift Card",
+      description: "Instant-delivery digital gift card for testing payment rules.",
+      categorySlug: "beauty-care",
+      priceCents: 2500,
+      isDigital: true,
+      deliveryDays: 0,
+    });
     expect(() =>
       orders.createOrder({
         email: "buyer@example.com",
         paymentMethod: "cod",
         codDetails: { name: "A Buyer", phone: "+970500000000", address: "Main Street 1", city: "Ramallah" },
-        items: [{ productId: "p-birthday-poster", quantity: 1, personalization: {} }],
+        items: [{ productId: digital.id, quantity: 1, personalization: {} }],
       }),
     ).toThrow(/Cash on Delivery is only for physical/);
 
@@ -67,7 +75,7 @@ describe("marketplace core rules", () => {
       orders.createOrder({
         email: "buyer@example.com",
         paymentMethod: "paddle",
-        items: [{ productId: "p-led-strip", quantity: 1, personalization: {} }],
+        items: [{ productId: "p-dummy-47", quantity: 1, personalization: {} }],
       }),
     ).toThrow(/Paddle covers digital products only/);
 
@@ -75,7 +83,7 @@ describe("marketplace core rules", () => {
       orders.createOrder({
         email: "buyer@example.com",
         paymentMethod: "cod",
-        items: [{ productId: "p-led-strip", quantity: 1, personalization: {} }],
+        items: [{ productId: "p-dummy-47", quantity: 1, personalization: {} }],
       }),
     ).toThrow(/needs name, phone, address and city/);
   });
@@ -85,7 +93,7 @@ describe("marketplace core rules", () => {
       email: "buyer@example.com",
       paymentMethod: "cod",
       codDetails: { name: "A Buyer", phone: "+970500000000", address: "Main St", city: "Ramallah" },
-      items: [{ productId: "p-led-strip", quantity: 1, personalization: {} }],
+      items: [{ productId: "p-dummy-47", quantity: 1, personalization: {} }],
     });
     const sub = order.subOrders[0]!;
     expect(sub.status).toBe("pending_confirmation");
@@ -104,7 +112,7 @@ describe("marketplace core rules", () => {
   });
 
   it("rejects illegal status transitions and restocks on refusal", () => {
-    const product = data.productBySlugOrId("p-led-strip")!;
+    const product = data.productBySlugOrId("p-dummy-47")!;
     const stockBefore = product.stock;
     const order = orders.createOrder({
       email: "buyer@example.com",
@@ -122,12 +130,12 @@ describe("marketplace core rules", () => {
   });
 
   it("shop isolation: a seller cannot edit another shop's product", () => {
-    expect(() => seller.updateProduct(homenestSeller(), "p-birthday-poster", { priceCents: 1 })).toThrow(
+    expect(() => seller.updateProduct(homenestSeller(), "p-dummy-8", { priceCents: 1 })).toThrow(
       /another|not found/i,
     );
-    expect(() => seller.deleteProduct(giftoraSeller(), "p-led-strip")).toThrow(/another|not found/i);
+    expect(() => seller.deleteProduct(giftoraSeller(), "p-dummy-47")).toThrow(/another|not found/i);
     // Own product works.
-    const updated = seller.updateProduct(giftoraSeller(), "p-birthday-poster", {
+    const updated = seller.updateProduct(giftoraSeller(), "p-dummy-8", {
       priceCents: 1099,
     });
     expect(updated.priceCents).toBe(1099);
@@ -139,7 +147,7 @@ describe("marketplace core rules", () => {
       orders.createOrder({
         email: "buyer@example.com",
         paymentMethod: "stripe",
-        items: [{ productId: "p-led-strip", quantity: 0, personalization: {} }],
+        items: [{ productId: "p-dummy-47", quantity: 0, personalization: {} }],
       }),
     ).toThrow();
     expect(() => seller.createProduct(giftoraSeller(), { title: "x" })).toThrow();
@@ -150,7 +158,7 @@ describe("marketplace core rules", () => {
       email: "buyer@example.com",
       paymentMethod: "cod",
       codDetails: { name: "A Buyer", phone: "+970500000000", address: "Main Street 1", city: "Ramallah" },
-      items: [{ productId: "p-led-strip", quantity: 1, personalization: {} }],
+      items: [{ productId: "p-dummy-47", quantity: 1, personalization: {} }],
     });
     expect(() => orders.demoPay(cod.id)).toThrow(/nothing to simulate/);
   });

@@ -39,7 +39,7 @@ const TOOLS = [
           category: {
             type: "string",
             description:
-              "Category slug: personalized-gifts, home-living, electronics-accessories, fashion-accessories, kids",
+              "Category slug: fashion-accessories, home-living, electronics-accessories, beauty-care, groceries, auto-moto",
           },
           maxPriceUsd: { type: "number", description: "Maximum price in USD" },
           minRating: { type: "number", description: "Minimum rating 0-5" },

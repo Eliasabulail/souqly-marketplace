@@ -119,7 +119,7 @@ the preview origin you are testing.
   This is the #1 “is it broken?” moment — give it a minute.
 - **In-memory demo data resets** whenever the API restarts or wakes from
   sleep: new signups, orders, and product edits disappear, back to the
-  seed (4 shops, 233 products). Fine for testing, not for real selling.
+  seed (4 shops, 209 products). Fine for testing, not for real selling.
 - **Vercel Hobby** is free for personal projects with generous bandwidth;
   commercial use technically requires a Pro plan once you sell for real.
 - Render free also has monthly instance-hour and bandwidth caps; a

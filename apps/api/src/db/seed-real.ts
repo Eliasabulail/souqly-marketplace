@@ -624,7 +624,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-1",
     slug: "essence-mascara-lash-princess",
     title: "Essence Mascara Lash Princess",
@@ -654,7 +654,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-2",
     slug: "eyeshadow-palette-with-mirror",
     title: "Eyeshadow Palette with Mirror",
@@ -684,7 +684,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-3",
     slug: "powder-canister",
     title: "Powder Canister",
@@ -714,7 +714,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-4",
     slug: "red-lipstick",
     title: "Red Lipstick",
@@ -744,7 +744,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-5",
     slug: "red-nail-polish",
     title: "Red Nail Polish",
@@ -774,7 +774,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-6",
     slug: "calvin-klein-ck-one",
     title: "Calvin Klein CK One",
@@ -808,7 +808,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-7",
     slug: "chanel-coco-noir-eau-de",
     title: "Chanel Coco Noir Eau De",
@@ -842,7 +842,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-8",
     slug: "dior-j-adore",
     title: "Dior J'adore",
@@ -876,7 +876,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-9",
     slug: "dolce-shine-eau-de",
     title: "Dolce Shine Eau de",
@@ -910,7 +910,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-10",
     slug: "gucci-bloom-eau-de",
     title: "Gucci Bloom Eau de",
@@ -4311,7 +4311,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-118",
     slug: "attitude-super-leaves-hand-soap",
     title: "Attitude Super Leaves Hand Soap",
@@ -4346,7 +4346,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-119",
     slug: "olay-ultra-moisture-shea-butter-body-wash",
     title: "Olay Ultra Moisture Shea Butter Body Wash",
@@ -4381,7 +4381,7 @@ export const realSeedProducts: RealSeedProduct[] = [
     },
   },
   {
-    shopSlug: "stylesouq",
+    shopSlug: "giftora-studio",
     id: "p-dummy-120",
     slug: "vaseline-men-body-and-face-lotion",
     title: "Vaseline Men Body and Face Lotion",

@@ -5,7 +5,7 @@ platform takes a commission per sale. An AI shopping agent searches the whole
 marketplace, compares products, and adds to cart. Sellers get an AI listing
 assistant. Placeholder brand name "Souqly" — rename freely.
 
-**Runs with zero keys** in demo mode: 4 seeded seller shops, 233 products with real photos,
+**Runs with zero keys** in demo mode: 4 seeded seller shops, 209 products with real photos,
 demo accounts, mock AI agent, Cash on Delivery fully working.
 
 **Deploy free + install on iPhone (PWA):** see [DEPLOY.md](DEPLOY.md) —

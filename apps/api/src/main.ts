@@ -34,7 +34,7 @@ async function bootstrap(): Promise<void> {
   logger.log(
     features.database
       ? "Database: Supabase PostgreSQL (DATABASE_URL set)"
-      : "Database: DEMO MODE — in-memory marketplace seed (4 shops, 233 products; set DATABASE_URL for Supabase)",
+      : "Database: DEMO MODE — in-memory marketplace seed (4 shops, 209 products; set DATABASE_URL for Supabase)",
   );
   logger.log(
     features.openRouter
