@@ -102,6 +102,9 @@ export const ProductSchema = z.object({
   reviewsCount: z.number().int().nonnegative(),
   gradient: z.string(),
   emoji: z.string().default("🛍️"),
+  /** Real product photo; null falls back to gradient + emoji. */
+  imageUrl: z.string().url().nullable().default(null),
+  images: z.array(z.string().url()).default([]),
   /** 0 = instant digital delivery */
   deliveryDays: z.number().int().nonnegative().default(7),
   isDigital: z.boolean().default(false),
@@ -127,6 +130,8 @@ export const ProductInputSchema = z.object({
   stock: z.number().int().nonnegative().max(1000000).default(100),
   gradient: z.string().max(80).default("from-orange-500 to-rose-500"),
   emoji: z.string().max(8).default("🛍️"),
+  imageUrl: z.string().url().nullable().default(null),
+  images: z.array(z.string().url()).max(12).default([]),
   deliveryDays: z.number().int().nonnegative().max(90).default(7),
   isDigital: z.boolean().default(false),
   freeShipping: z.boolean().default(false),
@@ -207,6 +212,7 @@ export const CartItemSchema = z.object({
   priceCents: z.number().int().nonnegative(),
   gradient: z.string(),
   emoji: z.string().default("🛍️"),
+  imageUrl: z.string().url().nullable().default(null),
   quantity: z.number().int().positive(),
   shopId: z.string(),
   shopSlug: z.string(),
@@ -274,6 +280,7 @@ export const OrderItemSchema = z.object({
   quantity: z.number().int().positive(),
   gradient: z.string().default("from-orange-500 to-rose-500"),
   emoji: z.string().default("🛍️"),
+  imageUrl: z.string().url().nullable().default(null),
   personalization: z.record(z.string(), z.string()).default({}),
 });
 export type OrderItem = z.infer<typeof OrderItemSchema>;

@@ -70,6 +70,8 @@ export const products = pgTable(
     reviewsCount: integer("reviews_count").notNull().default(0),
     gradient: text("gradient").notNull().default("from-orange-500 to-rose-500"),
     emoji: text("emoji").notNull().default("🛍️"),
+    imageUrl: text("image_url"),
+    images: jsonb("images").$type<string[]>().notNull().default([]),
     deliveryDays: integer("delivery_days").notNull().default(7),
     isDigital: boolean("is_digital").notNull().default(false),
     freeShipping: boolean("free_shipping").notNull().default(false),

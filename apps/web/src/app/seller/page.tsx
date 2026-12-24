@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { formatPrice } from "@ai-store/shared";
-import { StatusBadge } from "@/components/ui";
+import { ProductImage, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
@@ -112,11 +112,14 @@ export default function SellerDashboard() {
                 key={p.id}
                 className="flex items-center gap-3 border-b border-neutral-100 pb-3 last:border-0"
               >
-                <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${p.gradient} text-2xl`}
-                >
-                  {p.emoji}
-                </div>
+                <ProductImage
+                  imageUrl={p.imageUrl}
+                  gradient={p.gradient}
+                  emoji={p.emoji}
+                  alt={p.title}
+                  className="h-11 w-11 shrink-0 rounded-xl"
+                  emojiClassName="text-2xl"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 text-sm font-medium">{p.title}</p>
                   <p className="text-xs text-neutral-500">

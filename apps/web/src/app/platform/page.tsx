@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { formatPrice } from "@ai-store/shared";
-import { RequireLogin, StatusBadge, inputCls, labelCls } from "@/components/ui";
+import { ProductImage, RequireLogin, StatusBadge, inputCls, labelCls } from "@/components/ui";
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
@@ -245,11 +245,14 @@ export default function PlatformPage() {
                 key={p.id}
                 className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5"
               >
-                <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${p.gradient} text-2xl`}
-                >
-                  {p.emoji}
-                </div>
+                <ProductImage
+                  imageUrl={p.imageUrl}
+                  gradient={p.gradient}
+                  emoji={p.emoji}
+                  alt={p.title}
+                  className="h-12 w-12 shrink-0 rounded-2xl"
+                  emojiClassName="text-2xl"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 font-bold">{p.title}</p>
                   <p className="text-sm text-neutral-500">

@@ -12,10 +12,10 @@ import type {
   SubOrder,
 } from "@ai-store/shared";
 import { DEFAULT_COMMISSION_RATE } from "@ai-store/shared";
-import { buildExtraSeedProducts } from "./seed-catalog";
+import { realSeedCategories, realSeedProducts } from "./seed-real";
 
-/* Demo seed for the marketplace. 4 seller shops, 300 products (24
- * hand-written + generated catalog), seeded
+/* Demo seed for the marketplace. 4 seller shops, 233 products (209 with
+ * real photos from free mock-data sources + 24 hand-written), seeded
  * orders/reviews so buyer, seller and admin dashboards have real data. */
 
 export interface SeedUser extends AuthUser {
@@ -110,6 +110,7 @@ export const seedCategories: Category[] = [
     emoji: "🧸",
     parentSlug: null,
   },
+  ...realSeedCategories,
 ];
 
 export const seedShops: [Shop, Shop, Shop, Shop] = [
@@ -212,6 +213,8 @@ function product(shop: Shop, p: SeedProductInput): Product {
     freeShipping: false,
     shippingCents: 299,
     attributes: {},
+    imageUrl: null,
+    images: [],
     personalizationFields: [],
     status: "active",
     createdAt: daysAgo(60),
@@ -221,7 +224,7 @@ function product(shop: Shop, p: SeedProductInput): Product {
 
 const [giftora, homenest, techpocket, stylesouq] = seedShops;
 
-export const seedProducts: Product[] = [
+const handWrittenProducts: Product[] = [
   /* ---- Giftora Studio: personalized digital gifts ---- */
   product(giftora, {
     id: "p-birthday-poster",
@@ -714,16 +717,16 @@ export const seedProducts: Product[] = [
     tags: ["kids", "night light", "stars", "projector", "bedroom"],
     attributes: { Modes: "8 colors", Timer: "Yes", Remote: "Included" },
   }),
-  /* Generated catalog listings (see seed-catalog.ts) — brings the demo
-   * catalog to 300 products for search/pagination testing. */
-  ...buildExtraSeedProducts().map((extra) => {
-    const shop = seedShops.find((candidate) => candidate.slug === extra.shopSlug)!;
-    const { shopSlug: _shopSlug, personalized, ...input } = extra;
-    return product(shop, {
-      ...input,
-      personalizationFields: personalized ? [nameField, messageField] : [],
-    });
+];
+
+/* Real-photo catalog first (SceneSKU items lead), then hand-written. */
+export const seedProducts: Product[] = [
+  ...realSeedProducts.map((real) => {
+    const shop = seedShops.find((candidate) => candidate.slug === real.shopSlug)!;
+    const { shopSlug: _shopSlug, ...input } = real;
+    return product(shop, input);
   }),
+  ...handWrittenProducts,
 ];
 
 export const seedReviews: Review[] = [
@@ -891,6 +894,7 @@ export const seedOrders: Order[] = [
             quantity: 1,
             gradient: "from-violet-500 to-fuchsia-500",
             emoji: "🎂",
+            imageUrl: null,
             personalization: { name: "Sofia" },
           },
         ],
@@ -913,6 +917,7 @@ export const seedOrders: Order[] = [
             quantity: 1,
             gradient: "from-violet-600 to-indigo-700",
             emoji: "🎧",
+            imageUrl: null,
             personalization: {},
           },
         ],
@@ -955,6 +960,7 @@ export const seedOrders: Order[] = [
             quantity: 1,
             gradient: "from-indigo-500 to-purple-600",
             emoji: "💡",
+            imageUrl: null,
             personalization: {},
           },
         ],
@@ -995,6 +1001,7 @@ export const seedOrders: Order[] = [
             quantity: 1,
             gradient: "from-amber-500 to-orange-500",
             emoji: "📖",
+            imageUrl: null,
             personalization: { name: "Adam" },
           },
         ],
@@ -1018,6 +1025,7 @@ export const seedOrders: Order[] = [
             quantity: 2,
             gradient: "from-zinc-600 to-black",
             emoji: "🪢",
+            imageUrl: null,
             personalization: {},
           },
         ],

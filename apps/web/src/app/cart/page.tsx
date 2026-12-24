@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { formatPrice } from "@ai-store/shared";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, ProductImage } from "@/components/ui";
 import { useShallow } from "zustand/react/shallow";
 import { useCart } from "@/stores/cart";
 
@@ -69,11 +69,14 @@ export default function CartPage() {
               <ul className="space-y-4">
                 {group.items.map((item) => (
                   <li key={item.id} className="flex gap-3 sm:gap-4">
-                    <div
-                      className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br sm:h-20 sm:w-20 ${item.gradient} text-4xl`}
-                    >
-                      {item.emoji}
-                    </div>
+                    <ProductImage
+                      imageUrl={item.imageUrl}
+                      gradient={item.gradient}
+                      emoji={item.emoji}
+                      alt={item.title}
+                      className="h-[72px] w-[72px] shrink-0 rounded-2xl sm:h-20 sm:w-20"
+                      emojiClassName="text-4xl"
+                    />
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/product/${item.slug}`}

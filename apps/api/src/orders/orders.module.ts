@@ -170,6 +170,7 @@ export class OrdersService {
           quantity: line.quantity,
           gradient: product.gradient,
           emoji: product.emoji,
+          imageUrl: product.imageUrl,
           personalization: line.personalization,
         })),
         subtotalCents,

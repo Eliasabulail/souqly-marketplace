@@ -44,6 +44,7 @@ export const useCart = create<CartState>()(
               priceCents: product.priceCents,
               gradient: product.gradient,
               emoji: product.emoji,
+              imageUrl: product.imageUrl,
               quantity,
               shopId: product.shopId,
               shopSlug: product.shopSlug,

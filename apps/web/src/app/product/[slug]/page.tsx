@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { discountPercent, formatPrice } from "@ai-store/shared";
 import { ProductGrid } from "@/components/ProductCard";
-import { Stars, inputCls, labelCls } from "@/components/ui";
+import { ProductImage, Stars, inputCls, labelCls } from "@/components/ui";
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
@@ -23,6 +23,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [quantity, setQuantity] = useState(1);
   const [personalization, setPersonalization] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<string | null>(null);
+  const [galleryIndex, setGalleryIndex] = useState(0);
   const [reviewForm, setReviewForm] = useState({ rating: 5, title: "", body: "" });
 
   const detail = useQuery({
@@ -89,31 +90,45 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       </nav>
 
       <div className="grid gap-5 sm:gap-8 lg:grid-cols-2">
-        {/* Gallery placeholder */}
+        {/* Gallery: real photos when the listing has them */}
         <div>
-          <div
-            className={`relative -mx-4 flex aspect-square items-center justify-center bg-gradient-to-br sm:mx-0 sm:aspect-[4/3] sm:rounded-3xl ${product.gradient} shadow-sm`}
-          >
-            <span className="text-[7.5rem] drop-shadow-lg sm:text-[9rem]">{product.emoji}</span>
+          <div className="relative -mx-4 sm:mx-0">
+            <ProductImage
+              imageUrl={product.images[galleryIndex] ?? product.imageUrl}
+              gradient={product.gradient}
+              emoji={product.emoji}
+              alt={product.title}
+              className="aspect-square shadow-sm sm:aspect-[4/3] sm:rounded-3xl"
+              emojiClassName="text-[7.5rem] sm:text-[9rem]"
+            />
             {discount && (
               <span className="absolute left-4 top-4 rounded-full bg-red-600 px-3 py-1 font-bold text-white">
                 -{discount}%
               </span>
             )}
           </div>
-          <div className="mt-2 grid grid-cols-4 gap-2 sm:mt-3 sm:gap-3">
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className={`flex aspect-square items-center justify-center rounded-xl bg-gradient-to-br sm:rounded-2xl ${product.gradient} text-3xl sm:text-4xl opacity-${i === 0 ? "100" : "60"}`}
-              >
-                {product.emoji}
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 hidden text-xs text-neutral-400 sm:block">
-            Product images are placeholders in this build — sellers upload photos in the full version.
-          </p>
+          {product.images.length > 1 && (
+            <div className="mt-2 grid grid-cols-4 gap-2 sm:mt-3 sm:gap-3">
+              {product.images.slice(0, 8).map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setGalleryIndex(i)}
+                  aria-label={`View photo ${i + 1}`}
+                  className={`overflow-hidden rounded-xl ring-2 sm:rounded-2xl ${
+                    i === galleryIndex ? "ring-brand-600" : "ring-transparent opacity-70"
+                  }`}
+                >
+                  <img src={src} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+          {!product.imageUrl && (
+            <p className="mt-2 hidden text-xs text-neutral-400 sm:block">
+              This listing has no photos yet — showing a placeholder.
+            </p>
+          )}
         </div>
 
         {/* Buy box */}

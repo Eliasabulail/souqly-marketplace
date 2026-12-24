@@ -165,6 +165,8 @@ export class SellerService {
       reviewsCount: 0,
       gradient: parsed.data.gradient,
       emoji: parsed.data.emoji,
+      imageUrl: parsed.data.imageUrl,
+      images: parsed.data.images,
       deliveryDays: parsed.data.isDigital ? 0 : parsed.data.deliveryDays,
       isDigital: parsed.data.isDigital,
       freeShipping: parsed.data.freeShipping,

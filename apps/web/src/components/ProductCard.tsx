@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { discountPercent, formatPrice, type Product } from "@ai-store/shared";
 import { AddToCartButton } from "./AddToCartButton";
-import { Stars } from "./ui";
+import { ProductImage, Stars } from "./ui";
 
 /**
- * Server Component card. Product imagery is currently a gradient + emoji
- * placeholder; when real uploads land, render next/image here with
- * width/height (or fill + sizes) to keep CLS at zero.
+ * Server Component card. Real product photo when the listing has one,
+ * gradient + emoji placeholder otherwise.
  */
 
 export function ProductCard({ product }: { product: Product }) {
@@ -14,11 +13,14 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:shadow-md">
       <Link href={`/product/${product.slug}`} className="relative block" aria-label={product.title}>
-        <div
-          className={`flex aspect-square items-center justify-center bg-gradient-to-br sm:aspect-[4/3] ${product.gradient} p-4`}
-        >
-          <span className="text-5xl drop-shadow sm:text-6xl">{product.emoji}</span>
-        </div>
+        <ProductImage
+          imageUrl={product.imageUrl}
+          gradient={product.gradient}
+          emoji={product.emoji}
+          alt={product.title}
+          className="aspect-square p-4 sm:aspect-[4/3]"
+          emojiClassName="text-5xl sm:text-6xl"
+        />
         {discount && (
           <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
             -{discount}%

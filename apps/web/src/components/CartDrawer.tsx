@@ -4,6 +4,7 @@ import Link from "next/link";
 import { formatPrice } from "@ai-store/shared";
 import { useShallow } from "zustand/react/shallow";
 import { useCart } from "@/stores/cart";
+import { ProductImage } from "./ui";
 
 export function CartDrawer() {
   const { drawerOpen, setDrawerOpen, groups, totalCents, remove, setQuantity, count } = useCart(
@@ -56,11 +57,14 @@ export function CartDrawer() {
               <ul className="space-y-3">
                 {group.items.map((item) => (
                   <li key={item.id} className="flex gap-3 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
-                    <div
-                      className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${item.gradient} text-3xl`}
-                    >
-                      {item.emoji}
-                    </div>
+                    <ProductImage
+                      imageUrl={item.imageUrl}
+                      gradient={item.gradient}
+                      emoji={item.emoji}
+                      alt={item.title}
+                      className="h-16 w-16 shrink-0 rounded-xl"
+                      emojiClassName="text-3xl"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-2 text-sm font-medium">{item.title}</p>
                       {Object.entries(item.personalization)

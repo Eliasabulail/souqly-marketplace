@@ -57,6 +57,8 @@ async function main() {
         reviewsCount: p.reviewsCount,
         gradient: p.gradient,
         emoji: p.emoji,
+        imageUrl: p.imageUrl,
+        images: p.images,
         deliveryDays: p.deliveryDays,
         isDigital: p.isDigital,
         freeShipping: p.freeShipping,

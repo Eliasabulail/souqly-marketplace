@@ -199,6 +199,7 @@ export class AgentService {
         priceCents: product.priceCents,
         gradient: product.gradient,
         emoji: product.emoji,
+        imageUrl: product.imageUrl,
         quantity: 1,
         shopId: product.shopId,
         shopSlug: product.shopSlug,

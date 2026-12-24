@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { formatPrice } from "@ai-store/shared";
-import { EmptyState, StatusBadge } from "@/components/ui";
+import { EmptyState, ProductImage, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
@@ -46,11 +46,14 @@ export default function SellerProductsPage() {
             key={p.id}
             className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5"
           >
-            <div
-              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${p.gradient} text-4xl`}
-            >
-              {p.emoji}
-            </div>
+            <ProductImage
+              imageUrl={p.imageUrl}
+              gradient={p.gradient}
+              emoji={p.emoji}
+              alt={p.title}
+              className="h-16 w-16 shrink-0 rounded-2xl"
+              emojiClassName="text-4xl"
+            />
             <div className="min-w-0 flex-1">
               <Link href={`/product/${p.slug}`} className="line-clamp-1 font-bold hover:underline">
                 {p.title}

@@ -96,3 +96,45 @@ export function RequireLogin({ what }: { what: string }) {
 export const inputCls =
   "min-h-[48px] w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-3 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 sm:min-h-0 sm:py-2.5 sm:text-sm";
 export const labelCls = "mb-1 block text-sm font-medium text-neutral-700";
+
+/**
+ * Product imagery: real photo when the listing has one, otherwise the
+ * gradient + emoji placeholder. Plain img keeps remote demo CDNs simple.
+ */
+export function ProductImage({
+  imageUrl,
+  gradient,
+  emoji,
+  alt,
+  className = "",
+  emojiClassName = "text-5xl",
+}: {
+  imageUrl?: string | null;
+  gradient: string;
+  emoji: string;
+  alt: string;
+  className?: string;
+  emojiClassName?: string;
+}) {
+  if (imageUrl) {
+    return (
+      <div className={`relative overflow-hidden bg-neutral-100 ${className}`}>
+        <img
+          src={imageUrl}
+          alt={alt}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`flex items-center justify-center bg-gradient-to-br ${gradient} ${className}`}
+      aria-label={alt}
+      role="img"
+    >
+      <span className={`${emojiClassName} drop-shadow`}>{emoji}</span>
+    </div>
+  );
+}

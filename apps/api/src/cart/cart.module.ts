@@ -42,6 +42,7 @@ export class CartService {
       priceCents: product.priceCents,
       gradient: product.gradient,
       emoji: product.emoji,
+      imageUrl: product.imageUrl,
       quantity: parsed.data.quantity,
       shopId: product.shopId,
       shopSlug: product.shopSlug,

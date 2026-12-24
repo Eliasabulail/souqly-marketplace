@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatPrice, type CartItem, type ChatStreamEvent, type Product } from "@ai-store/shared";
 import { API_URL } from "@/lib/api";
 import { useCart } from "@/stores/cart";
-import { Stars } from "./ui";
+import { ProductImage, Stars } from "./ui";
 
 interface Msg {
   role: "user" | "assistant";
@@ -120,11 +120,14 @@ export function ChatPanel({ shopSlug, compact = false }: { shopSlug?: string; co
                       className="w-[46%] max-w-[180px] shrink-0 snap-start overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-black/5 sm:w-auto sm:max-w-none"
                     >
                       <Link href={`/product/${p.slug}`}>
-                        <div
-                          className={`flex aspect-square items-center justify-center bg-gradient-to-br sm:aspect-[16/9] ${p.gradient}`}
-                        >
-                          <span className="text-4xl">{p.emoji}</span>
-                        </div>
+                        <ProductImage
+                          imageUrl={p.imageUrl}
+                          gradient={p.gradient}
+                          emoji={p.emoji}
+                          alt={p.title}
+                          className="aspect-square sm:aspect-[16/9]"
+                          emojiClassName="text-4xl"
+                        />
                       </Link>
                       <div className="space-y-1 p-2.5">
                         <Link
