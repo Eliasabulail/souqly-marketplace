@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { EmptyState, Stars } from "@/components/ui";
-import { api } from "@/lib/api";
+import { accountAdapter } from "@/lib/adapters/account.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -11,7 +11,7 @@ export default function ReviewsPage() {
   const token = useAuth((s) => s.token);
   const reviews = useQuery({
     queryKey: queryKeys.myReviews(token),
-    queryFn: () => api.myReviews(token!),
+    queryFn: () => accountAdapter.myReviews(token!),
     enabled: Boolean(token),
   });
   if (reviews.isLoading) return <p className="py-10 text-center text-neutral-500">Loading reviews…</p>;

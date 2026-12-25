@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { RequireLogin, StatusBadge } from "@/components/ui";
-import { api } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -24,7 +24,7 @@ export default function SellerLayout({ children }: { children: ReactNode }) {
   const user = useAuth((s) => s.user);
   const shop = useQuery({
     queryKey: queryKeys.myShop(token),
-    queryFn: () => api.myShop(token!),
+    queryFn: () => sellerAdapter.myShop(token!),
     enabled: Boolean(token && user?.roles.includes("seller")),
     retry: false,
   });

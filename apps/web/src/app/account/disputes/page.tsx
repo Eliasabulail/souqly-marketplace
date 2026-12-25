@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { EmptyState, StatusBadge } from "@/components/ui";
-import { api } from "@/lib/api";
+import { accountAdapter } from "@/lib/adapters/account.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -11,7 +11,7 @@ export default function DisputesPage() {
   const token = useAuth((s) => s.token);
   const disputes = useQuery({
     queryKey: queryKeys.myDisputes(token),
-    queryFn: () => api.myDisputes(token!),
+    queryFn: () => accountAdapter.myDisputes(token!),
     enabled: Boolean(token),
   });
   if (disputes.isLoading) return <p className="py-10 text-center text-neutral-500">Loading disputes…</p>;

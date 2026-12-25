@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { ProductGrid, ProductGridSkeleton } from "@/components/ProductCard";
-import { api, type ProductQuery } from "@/lib/api";
+import { catalogAdapter } from "@/lib/adapters/catalog.adapter";
+import type { ProductQuery } from "@/lib/models/catalog";
 import { queryKeys } from "@/lib/query-keys";
 
 const SORTS = [
@@ -28,7 +29,7 @@ export function Listing({ initial }: { initial: ProductQuery }) {
   const [shop, setShop] = useState(initial.shop ?? "");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const shops = useQuery({ queryKey: queryKeys.shops(), queryFn: () => api.shops() });
+  const shops = useQuery({ queryKey: queryKeys.shops(), queryFn: () => catalogAdapter.shops() });
   const query: ProductQuery = {
     ...initial,
     sort,
@@ -41,7 +42,7 @@ export function Listing({ initial }: { initial: ProductQuery }) {
   };
   const products = useQuery({
     queryKey: queryKeys.products(query),
-    queryFn: () => api.products(query),
+    queryFn: () => catalogAdapter.products(query),
   });
 
   return (

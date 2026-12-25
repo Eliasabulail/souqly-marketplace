@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatPrice } from "@ai-store/shared";
 import { StatusBadge } from "@/components/ui";
-import { api } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -14,11 +14,11 @@ export default function SellerEarningsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const earnings = useQuery({
     queryKey: queryKeys.sellerEarnings(token),
-    queryFn: () => api.earnings(token!),
+    queryFn: () => sellerAdapter.earnings(token!),
     enabled: Boolean(token),
   });
   const request = useMutation({
-    mutationFn: () => api.requestPayout(token!),
+    mutationFn: () => sellerAdapter.requestPayout(token!),
     onSuccess: (p) => {
       setNotice(
         `Payout of ${formatPrice(p.amountCents)} requested. Phase 1 payouts are manual — the platform pays by bank transfer and marks it paid here.`,

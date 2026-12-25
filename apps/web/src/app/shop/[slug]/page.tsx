@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Listing } from "@/components/Listing";
 import { Stars } from "@/components/ui";
-import { api } from "@/lib/api";
+import { catalogAdapter } from "@/lib/adapters/catalog.adapter";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const shop = await api.shop(slug).catch(() => null);
+  const shop = await catalogAdapter.shop(slug).catch(() => null);
   return {
     title: shop ? shop.name : "Shop",
     description: shop?.tagline ?? "A seller shop on the Souqly AI marketplace.",
@@ -19,7 +19,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   let shop = null;
   try {
-    shop = await api.shop(slug);
+    shop = await catalogAdapter.shop(slug);
   } catch {
     /* handled below */
   }

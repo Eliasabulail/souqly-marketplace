@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { formatPrice, type CartItem, type ChatStreamEvent, type Product } from "@ai-store/shared";
-import { API_URL } from "@/lib/api";
+import { formatPrice, type CartItem, type Product } from "@ai-store/shared";
+import { streamChat } from "@/lib/adapters/chat.adapter";
 import { useCart } from "@/stores/cart";
 import { ProductImage, Stars } from "./ui";
 
@@ -58,33 +58,15 @@ export function ChatPanel({ shopSlug, compact = false }: { shopSlug?: string; co
     const history = messages.map((m) => ({ role: m.role, content: m.content }));
     setMessages((m) => [...m, { role: "user", content: message }, { role: "assistant", content: "" }]);
     try {
-      const res = await fetch(`${API_URL}/chat/stream`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, history, shopSlug }),
-      });
-      if (!res.ok || !res.body) throw new Error(`Chat API ${res.status}`);
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const chunks = buffer.split("\n\n");
-        buffer = chunks.pop() ?? "";
-        for (const chunk of chunks) {
-          if (!chunk.startsWith("data: ")) continue;
-          const event = JSON.parse(chunk.slice(6)) as ChatStreamEvent;
-          if (event.type === "token") {
-            updateLast((msg) => ({ ...msg, content: msg.content + event.text }));
-          } else if (event.type === "products") {
-            updateLast((msg) => ({ ...msg, products: event.products }));
-          } else if (event.type === "cart") {
-            addItem(event.item as CartItem);
-          } else if (event.type === "error") {
-            updateLast((msg) => ({ ...msg, content: event.message }));
-          }
+      for await (const event of streamChat({ message, history, shopSlug })) {
+        if (event.type === "token") {
+          updateLast((msg) => ({ ...msg, content: msg.content + event.text }));
+        } else if (event.type === "products") {
+          updateLast((msg) => ({ ...msg, products: event.products }));
+        } else if (event.type === "cart") {
+          addItem(event.item as CartItem);
+        } else if (event.type === "error") {
+          updateLast((msg) => ({ ...msg, content: event.message }));
         }
       }
     } catch {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AiHero, Countdown } from "@/components/HomeBits";
 import { ProductGrid, ProductRow } from "@/components/ProductCard";
 import { Stars } from "@/components/ui";
-import { api } from "@/lib/api";
+import { catalogAdapter } from "@/lib/adapters/catalog.adapter";
 
 /** Dynamic shell + 60s fetch data cache (see lib/api getCached):
  *  never serves an empty catalog baked at build time. */
@@ -18,10 +18,10 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 
 export default async function HomePage() {
   const [categories, deals, recommended, shops] = await Promise.all([
-    safe(() => api.categories(), []),
-    safe(() => api.deals(12), []),
-    safe(() => api.recommendations(undefined, 12), []),
-    safe(() => api.shops(), []),
+    safe(() => catalogAdapter.categories(), []),
+    safe(() => catalogAdapter.deals(12), []),
+    safe(() => catalogAdapter.recommendations(undefined, 12), []),
+    safe(() => catalogAdapter.shops(), []),
   ]);
 
   return (

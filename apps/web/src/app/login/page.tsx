@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { authAdapter } from "@/lib/adapters/auth.adapter";
 import { useAuth } from "@/stores/auth";
 
 const DEMO_ACCOUNTS = [
@@ -23,7 +23,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   const login = useMutation({
-    mutationFn: (creds: { email: string; password: string }) => api.login(creds),
+    mutationFn: (creds: { email: string; password: string }) => authAdapter.login(creds),
     onSuccess: ({ token, user }) => {
       setAuth(token, user);
       router.push(

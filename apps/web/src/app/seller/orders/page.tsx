@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatPrice, type SubOrder } from "@ai-store/shared";
 import { EmptyState, StatusBadge } from "@/components/ui";
-import { api, type SellerSubOrder } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
+import type { SellerSubOrderView } from "@/lib/models/orders";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -48,12 +49,12 @@ export default function SellerOrdersPage() {
 
   const orders = useQuery({
     queryKey: queryKeys.sellerOrders(token),
-    queryFn: () => api.sellerOrders(token!),
+    queryFn: () => sellerAdapter.orders(token!),
     enabled: Boolean(token),
   });
   const setStatus = useMutation({
     mutationFn: ({ subId, status }: { subId: string; status: string }) =>
-      api.setSubOrderStatus(token!, subId, status),
+      sellerAdapter.setSubOrderStatus(token!, subId, status),
     onSuccess: (sub) => {
       setNotice(
         sub.status === "delivered_paid"
@@ -68,7 +69,7 @@ export default function SellerOrdersPage() {
 
   if (orders.isLoading) return <p className="py-10 text-center text-neutral-500">Loading orders…</p>;
   const all = orders.data ?? [];
-  const shown = all.filter((o: SellerSubOrder) =>
+  const shown = all.filter((o: SellerSubOrderView) =>
     filter === "all" ? true : filter === "todo" ? actionsFor(o).length > 0 : o.paymentMethod === filter,
   );
 

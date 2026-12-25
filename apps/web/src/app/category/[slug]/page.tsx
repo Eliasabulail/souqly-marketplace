@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Listing } from "@/components/Listing";
-import { api } from "@/lib/api";
+import { catalogAdapter } from "@/lib/adapters/catalog.adapter";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const category = await api.category(slug).catch(() => null);
+  const category = await catalogAdapter.category(slug).catch(() => null);
   return {
     title: category ? category.name : "Category",
     description: category?.description ?? "Browse this category across every Souqly seller.",
@@ -17,7 +17,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   let category = null;
   try {
-    category = await api.category(slug);
+    category = await catalogAdapter.category(slug);
   } catch {
     /* listing still works */
   }

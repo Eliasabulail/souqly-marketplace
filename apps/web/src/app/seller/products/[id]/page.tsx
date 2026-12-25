@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { use } from "react";
 import { ProductForm } from "@/components/ProductForm";
-import { api } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -12,7 +12,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const token = useAuth((s) => s.token);
   const products = useQuery({
     queryKey: queryKeys.sellerProducts(token),
-    queryFn: () => api.sellerProducts(token!),
+    queryFn: () => sellerAdapter.products(token!),
     enabled: Boolean(token),
   });
   const existing = products.data?.find((p) => p.id === id);

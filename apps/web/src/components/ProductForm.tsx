@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Product } from "@ai-store/shared";
 import { inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { catalogAdapter } from "@/lib/adapters/catalog.adapter";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -23,7 +24,10 @@ const GRADIENTS = [
 export function ProductForm({ existing }: { existing?: Product }) {
   const router = useRouter();
   const token = useAuth((s) => s.token);
-  const categories = useQuery({ queryKey: queryKeys.categories(), queryFn: () => api.categories() });
+  const categories = useQuery({
+    queryKey: queryKeys.categories(),
+    queryFn: () => catalogAdapter.categories(),
+  });
   const [keywords, setKeywords] = useState("");
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +50,7 @@ export function ProductForm({ existing }: { existing?: Product }) {
 
   const assist = useMutation({
     mutationFn: () =>
-      api.listingAssist(token!, {
+      sellerAdapter.listingAssist(token!, {
         keywords,
         categorySlug: form.categorySlug,
         priceUsd: form.priceUsd ? parseFloat(form.priceUsd) : undefined,
@@ -109,7 +113,9 @@ export function ProductForm({ existing }: { existing?: Product }) {
           .map((t) => t.trim())
           .filter(Boolean),
       };
-      return existing ? api.updateProduct(token!, existing.id, body) : api.createProduct(token!, body);
+      return existing
+        ? sellerAdapter.updateProduct(token!, existing.id, body)
+        : sellerAdapter.createProduct(token!, body);
     },
     onSuccess: () => router.push("/seller/products"),
     onError: (e) => setError(e instanceof Error ? e.message : "Could not save product."),

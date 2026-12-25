@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { EmptyState, inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -15,11 +15,11 @@ export default function SellerPromotionsPage() {
 
   const coupons = useQuery({
     queryKey: queryKeys.sellerCoupons(token),
-    queryFn: () => api.sellerCoupons(token!),
+    queryFn: () => sellerAdapter.coupons(token!),
     enabled: Boolean(token),
   });
   const create = useMutation({
-    mutationFn: () => api.createCoupon(token!, form),
+    mutationFn: () => sellerAdapter.createCoupon(token!, form),
     onSuccess: (c) => {
       setNotice(`Coupon ${c.code} created — buyers get ${c.percentOff}% off your products.`);
       setForm({ code: "", percentOff: 10, description: "" });
@@ -28,7 +28,7 @@ export default function SellerPromotionsPage() {
     onError: (e) => setNotice(e instanceof Error ? e.message : "Could not create coupon."),
   });
   const remove = useMutation({
-    mutationFn: (id: string) => api.deleteCoupon(token!, id),
+    mutationFn: (id: string) => sellerAdapter.deleteCoupon(token!, id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sellerCoupons() }),
   });
 

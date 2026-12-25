@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { ProductGrid } from "@/components/ProductCard";
 import { EmptyState } from "@/components/ui";
-import { api } from "@/lib/api";
+import { accountAdapter } from "@/lib/adapters/account.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -13,11 +13,11 @@ export default function WishlistPage() {
   const queryClient = useQueryClient();
   const wishlist = useQuery({
     queryKey: queryKeys.wishlist(token),
-    queryFn: () => api.wishlist(token!),
+    queryFn: () => accountAdapter.wishlist(token!),
     enabled: Boolean(token),
   });
   const remove = useMutation({
-    mutationFn: (productId: string) => api.removeWishlist(token!, productId),
+    mutationFn: (productId: string) => accountAdapter.removeWishlist(token!, productId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.wishlist() }),
   });
 

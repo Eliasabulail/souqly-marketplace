@@ -188,8 +188,13 @@ Enforced by tooling — run before committing: `pnpm lint`, `pnpm format:check`,
 - **Shared contracts:** types + Zod DTOs live only in `packages/shared`;
   every API input is validated against them, unknown fields stripped.
 - **Frontend:** Server Components by default; `"use client"` only on
-  interactive leaves. Catalog reads go through `getCached` (60s data cache);
-  user-specific data is no-store. TanStack Query keys come from
+  interactive leaves. Pages/components call domain adapters in
+  `apps/web/src/lib/adapters/` (catalog, orders, auth, account, seller,
+  platform, chat) — never raw `fetch()` or endpoint strings. Adapters own
+  endpoint paths and map DTOs to view models in `lib/models/` (money/date
+  labels, null handling); `lib/http.ts` owns transport, the API base URL,
+  the auth header, and error normalization. Catalog reads are cached (60s
+  data cache); user-specific data is no-store. TanStack Query keys come from
   `lib/query-keys.ts` factory; Zustand via selectors/`useShallow`, never
   whole-store subscriptions.
 - **Backend:** thin controllers, services own logic, constructor DI.

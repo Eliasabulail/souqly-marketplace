@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { catalogAdapter } from "@/lib/adapters/catalog.adapter";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 /** Category index — the mobile bottom-nav "Categories" destination. */
 export default async function CategoriesPage() {
-  const categories = await api.categories().catch(() => []);
+  const categories = await catalogAdapter.categories().catch(() => []);
   return (
     <div className="py-4 sm:py-6">
       <h1 className="text-xl font-extrabold sm:text-3xl">🗂️ Categories</h1>

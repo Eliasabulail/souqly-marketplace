@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { authAdapter } from "@/lib/adapters/auth.adapter";
 import { useAuth } from "@/stores/auth";
 
 function SignupInner() {
@@ -21,7 +21,7 @@ function SignupInner() {
   const [error, setError] = useState<string | null>(null);
 
   const signup = useMutation({
-    mutationFn: () => api.signup(form),
+    mutationFn: () => authAdapter.signup(form),
     onSuccess: ({ token, user }) => {
       setAuth(token, user);
       router.push(form.accountType === "seller" ? "/sell" : "/");

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { formatPrice } from "@ai-store/shared";
 import { EmptyState, ProductImage, StatusBadge } from "@/components/ui";
-import { api } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -13,11 +13,11 @@ export default function SellerProductsPage() {
   const queryClient = useQueryClient();
   const products = useQuery({
     queryKey: queryKeys.sellerProducts(token),
-    queryFn: () => api.sellerProducts(token!),
+    queryFn: () => sellerAdapter.products(token!),
     enabled: Boolean(token),
   });
   const remove = useMutation({
-    mutationFn: (id: string) => api.deleteProduct(token!, id),
+    mutationFn: (id: string) => sellerAdapter.deleteProduct(token!, id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sellerProducts() }),
   });
 

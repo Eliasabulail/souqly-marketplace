@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -20,13 +20,13 @@ export default function SellPage() {
 
   const myShop = useQuery({
     queryKey: queryKeys.myShop(token),
-    queryFn: () => api.myShop(token!),
+    queryFn: () => sellerAdapter.myShop(token!),
     enabled: Boolean(token && user?.roles.includes("seller")),
     retry: false,
   });
 
   const create = useMutation({
-    mutationFn: () => api.createShop(token!, form),
+    mutationFn: () => sellerAdapter.createShop(token!, form),
     onSuccess: () => setCreated(true),
     onError: (e) => setError(e instanceof Error ? e.message : "Could not create shop."),
   });

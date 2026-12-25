@@ -7,7 +7,8 @@ import { use, useState } from "react";
 import { discountPercent, formatPrice } from "@ai-store/shared";
 import { ProductGrid } from "@/components/ProductCard";
 import { ProductImage, Stars, inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { catalogAdapter } from "@/lib/adapters/catalog.adapter";
+import { accountAdapter } from "@/lib/adapters/account.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 import { useCart } from "@/stores/cart";
@@ -28,16 +29,17 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
   const detail = useQuery({
     queryKey: queryKeys.product(slug),
-    queryFn: () => api.product(slug),
+    queryFn: () => catalogAdapter.product(slug),
   });
 
   const wishlist = useMutation({
-    mutationFn: () => api.addWishlist(token!, detail.data!.product.id),
+    mutationFn: () => accountAdapter.addWishlist(token!, detail.data!.product.id),
     onSuccess: () => setNotice("Saved to your wishlist ❤️"),
     onError: (e) => setNotice(e instanceof Error ? e.message : "Could not save."),
   });
   const review = useMutation({
-    mutationFn: () => api.createReview(token!, { productId: detail.data!.product.id, ...reviewForm }),
+    mutationFn: () =>
+      accountAdapter.createReview(token!, { productId: detail.data!.product.id, ...reviewForm }),
     onSuccess: () => {
       setNotice("Thanks! Your review is live.");
       setReviewForm({ rating: 5, title: "", body: "" });

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatPrice, type SubOrder } from "@ai-store/shared";
 import { EmptyState, StatusBadge, inputCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { ordersAdapter } from "@/lib/adapters/orders.adapter";
+import { accountAdapter } from "@/lib/adapters/account.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -42,13 +43,13 @@ export default function OrdersPage() {
 
   const orders = useQuery({
     queryKey: queryKeys.myOrders(token),
-    queryFn: () => api.myOrders(token!),
+    queryFn: () => ordersAdapter.myOrders(token!),
     enabled: Boolean(token),
   });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.myOrders() });
   const cancel = useMutation({
-    mutationFn: (id: string) => api.cancelOrder(token!, id),
+    mutationFn: (id: string) => ordersAdapter.cancelOrder(token!, id),
     onSuccess: () => {
       setNotice("Order cancelled.");
       refresh();
@@ -56,7 +57,7 @@ export default function OrdersPage() {
     onError: (e) => setNotice(e instanceof Error ? e.message : "Cancel failed."),
   });
   const confirmReceipt = useMutation({
-    mutationFn: (subId: string) => api.confirmReceipt(token!, subId),
+    mutationFn: (subId: string) => ordersAdapter.confirmReceipt(token!, subId),
     onSuccess: () => {
       setNotice("Thanks — receipt confirmed.");
       refresh();
@@ -64,7 +65,7 @@ export default function OrdersPage() {
     onError: (e) => setNotice(e instanceof Error ? e.message : "Failed."),
   });
   const dispute = useMutation({
-    mutationFn: () => api.createDispute(token!, { subOrderId: disputeFor, ...disputeForm }),
+    mutationFn: () => accountAdapter.createDispute(token!, { subOrderId: disputeFor, ...disputeForm }),
     onSuccess: () => {
       setNotice("Dispute opened. The platform team will review it with an AI summary.");
       setDisputeFor(null);

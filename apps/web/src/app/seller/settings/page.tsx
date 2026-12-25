@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -12,7 +12,7 @@ export default function SellerSettingsPage() {
   const queryClient = useQueryClient();
   const shop = useQuery({
     queryKey: queryKeys.myShop(token),
-    queryFn: () => api.myShop(token!),
+    queryFn: () => sellerAdapter.myShop(token!),
     enabled: Boolean(token),
     retry: false,
   });
@@ -31,7 +31,7 @@ export default function SellerSettingsPage() {
   }, [shop.data]);
 
   const save = useMutation({
-    mutationFn: () => api.updateShop(token!, form),
+    mutationFn: () => sellerAdapter.updateShop(token!, form),
     onSuccess: () => {
       setNotice("Shop settings saved.");
       queryClient.invalidateQueries({ queryKey: queryKeys.myShop() });

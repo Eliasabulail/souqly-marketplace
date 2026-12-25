@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { formatPrice } from "@ai-store/shared";
 import { ProductImage, StatusBadge } from "@/components/ui";
-import { api } from "@/lib/api";
+import { sellerAdapter } from "@/lib/adapters/seller.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -12,7 +12,7 @@ export default function SellerDashboard() {
   const token = useAuth((s) => s.token);
   const stats = useQuery({
     queryKey: queryKeys.sellerDashboard(token),
-    queryFn: () => api.sellerDashboard(token!),
+    queryFn: () => sellerAdapter.dashboard(token!),
     enabled: Boolean(token),
   });
   if (stats.isLoading) return <p className="py-10 text-center text-neutral-500">Loading dashboard…</p>;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatPrice } from "@ai-store/shared";
 import { ProductImage, RequireLogin, StatusBadge, inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { platformAdapter } from "@/lib/adapters/platform.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 
@@ -22,32 +22,32 @@ export default function PlatformPage() {
   const isAdmin = Boolean(user?.roles.includes("admin"));
   const stats = useQuery({
     queryKey: queryKeys.platformStats(token),
-    queryFn: () => api.platformStats(token!),
+    queryFn: () => platformAdapter.stats(token!),
     enabled: Boolean(token && isAdmin),
   });
   const shops = useQuery({
     queryKey: queryKeys.platformShops(token),
-    queryFn: () => api.platformShops(token!),
+    queryFn: () => platformAdapter.shops(token!),
     enabled: Boolean(token && isAdmin && tab === "Shops"),
   });
   const products = useQuery({
     queryKey: queryKeys.platformProducts(token),
-    queryFn: () => api.platformProducts(token!),
+    queryFn: () => platformAdapter.products(token!),
     enabled: Boolean(token && isAdmin && tab === "Products"),
   });
   const orders = useQuery({
     queryKey: queryKeys.platformOrders(token),
-    queryFn: () => api.platformOrders(token!),
+    queryFn: () => platformAdapter.orders(token!),
     enabled: Boolean(token && isAdmin && tab === "Orders"),
   });
   const disputes = useQuery({
     queryKey: queryKeys.platformDisputes(token),
-    queryFn: () => api.platformDisputes(token!),
+    queryFn: () => platformAdapter.disputes(token!),
     enabled: Boolean(token && isAdmin && tab === "Disputes"),
   });
   const payouts = useQuery({
     queryKey: queryKeys.platformPayouts(token),
-    queryFn: () => api.platformPayouts(token!),
+    queryFn: () => platformAdapter.payouts(token!),
     enabled: Boolean(token && isAdmin && tab === "Payouts"),
   });
 
@@ -64,7 +64,8 @@ export default function PlatformPage() {
     }
   };
   const shopStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) => api.setShopStatus(token!, id, status),
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      platformAdapter.setShopStatus(token!, id, status),
     onSuccess: (s) => {
       setNotice(`Shop ${s.name} is now ${s.status}.`);
       invalidate();
@@ -72,7 +73,8 @@ export default function PlatformPage() {
     onError: (e) => setNotice(e instanceof Error ? e.message : "Failed."),
   });
   const productStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) => api.setProductStatus(token!, id, status),
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      platformAdapter.setProductStatus(token!, id, status),
     onSuccess: (p) => {
       setNotice(`Product "${p.title}" is now ${p.status}.`);
       invalidate();
@@ -81,7 +83,7 @@ export default function PlatformPage() {
   });
   const resolve = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
-      api.resolveDispute(
+      platformAdapter.resolveDispute(
         token!,
         id,
         status,
@@ -94,7 +96,7 @@ export default function PlatformPage() {
     onError: (e) => setNotice(e instanceof Error ? e.message : "Failed."),
   });
   const payoutPaid = useMutation({
-    mutationFn: (id: string) => api.payoutPaid(token!, id),
+    mutationFn: (id: string) => platformAdapter.payoutPaid(token!, id),
     onSuccess: () => {
       setNotice("Payout marked as manually paid.");
       invalidate();
@@ -103,7 +105,7 @@ export default function PlatformPage() {
   });
   const saveSettings = useMutation({
     mutationFn: () =>
-      api.platformSettings(token!, {
+      platformAdapter.settings(token!, {
         commissionRate: settings.commissionPercent ? parseFloat(settings.commissionPercent) / 100 : undefined,
         codFeeCents: settings.codFeeUsd ? Math.round(parseFloat(settings.codFeeUsd) * 100) : undefined,
       }),

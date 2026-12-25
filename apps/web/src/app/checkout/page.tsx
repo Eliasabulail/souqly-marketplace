@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatPrice, type Order, type PaymentMethod } from "@ai-store/shared";
 import { EmptyState, StatusBadge, inputCls, labelCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { ordersAdapter } from "@/lib/adapters/orders.adapter";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/stores/auth";
 import { useShallow } from "zustand/react/shallow";
@@ -41,7 +41,10 @@ export default function CheckoutPage() {
   const [order, setOrder] = useState<Order | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const methodsInfo = useQuery({ queryKey: queryKeys.paymentMethods(), queryFn: () => api.paymentMethods() });
+  const methodsInfo = useQuery({
+    queryKey: queryKeys.paymentMethods(),
+    queryFn: () => ordersAdapter.paymentMethods(),
+  });
 
   const validMethods = useMemo<PaymentMethod[]>(() => {
     const digital = hasDigital();
@@ -64,7 +67,7 @@ export default function CheckoutPage() {
 
   const placeOrder = useMutation({
     mutationFn: () =>
-      api.createOrder(
+      ordersAdapter.createOrder(
         {
           email,
           couponCode: couponCode.trim() || undefined,
@@ -82,7 +85,7 @@ export default function CheckoutPage() {
       setOrder(created);
       clear();
       if (created.paymentMethod === "stripe") {
-        const session = await api.stripeSession(created.id).catch(() => null);
+        const session = await ordersAdapter.stripeSession(created.id).catch(() => null);
         if (session?.status === "created" && session.url) {
           window.location.href = session.url;
           return;
@@ -92,7 +95,7 @@ export default function CheckoutPage() {
             "Stripe is not configured — order saved as pending payment. Use the demo payment button below to test the flow (no real charge).",
         );
       } else if (created.paymentMethod === "paddle") {
-        const checkout = await api.paddleCheckout(created.id).catch(() => null);
+        const checkout = await ordersAdapter.paddleCheckout(created.id).catch(() => null);
         setMessage(
           checkout?.status === "created"
             ? "Paddle transaction created — complete payment in the Paddle overlay (client token required on the web app)."
@@ -109,7 +112,7 @@ export default function CheckoutPage() {
   });
 
   const demoPay = useMutation({
-    mutationFn: () => api.demoPay(order!.id),
+    mutationFn: () => ordersAdapter.demoPay(order!.id),
     onSuccess: (paid) => {
       setOrder(paid);
       setMessage(
