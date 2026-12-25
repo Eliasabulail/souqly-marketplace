@@ -105,10 +105,19 @@ export class AuthService {
         if (!res.ok) return undefined;
         const sb = (await res.json()) as {
           id: string;
-          email: string;
+          email?: string;
           user_metadata?: { display_name?: string };
         };
+        if (!sb.email) return undefined;
         let user = this.data.userByEmail(sb.email);
+        // Never let a Supabase identity inherit a seeded/local account
+        // (admin/seller) just by registering with the same email. Only
+        // accounts provisioned by Supabase itself (no local password)
+        // are reused; local accounts must be migrated explicitly.
+        if (user && user.password) {
+          this.logger.warn("Supabase sign-in matched a local/demo account email; refusing to link roles.");
+          return undefined;
+        }
         if (!user)
           user = this.data.createUser(
             sb.email,

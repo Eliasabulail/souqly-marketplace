@@ -12,6 +12,9 @@ import { env, features, listenPort } from "./config/env";
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
+  // One proxy hop (Render/Vercel-style PaaS) so rate limiting sees the
+  // real client IP instead of bucketing every visitor together.
+  app.getHttpAdapter().getInstance().set("trust proxy", 1);
   // Security headers + gzip. CORS locked to the web origin only.
   app.use(helmet());
   app.use(compression());
@@ -20,6 +23,9 @@ async function bootstrap(): Promise<void> {
   // Abuse-prone endpoints: AI chat (quota) and auth (credential stuffing).
   app.use("/chat", rateLimit({ windowMs: 60_000, max: 30 }));
   app.use("/auth", rateLimit({ windowMs: 60_000, max: 20 }));
+  app.use("/seller/ai", rateLimit({ windowMs: 60_000, max: 30 }));
+  app.use("/payments", rateLimit({ windowMs: 60_000, max: 60 }));
+  app.use("/orders", rateLimit({ windowMs: 60_000, max: 120 }));
 
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new LoggingInterceptor());

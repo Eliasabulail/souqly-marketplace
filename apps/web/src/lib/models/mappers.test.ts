@@ -5,6 +5,7 @@ import { parseChatSseBuffer } from "../adapters/chat.adapter";
 import { mapProduct, mapShop } from "./catalog";
 import { formatDateLabel, formatMoneyLabel } from "./format";
 import { mapOrder } from "./orders";
+import { useCart } from "../../stores/cart";
 
 const product = {
   id: "p1",
@@ -157,5 +158,27 @@ describe("chat stream parsing", () => {
     const { events, rest } = parseChatSseBuffer(": ping\n\n");
     assert.deepEqual(events, []);
     assert.equal(rest, "");
+  });
+});
+
+describe("audit fixes", () => {
+  it("skips malformed SSE events instead of throwing", () => {
+    const { events } = parseChatSseBuffer('data: {not json}\n\ndata: {"type":"token","text":"ok"}\n\n');
+    assert.deepEqual(events, [{ type: "token", text: "ok" }]);
+  });
+
+  it("cart merges repeat adds and clamps quantity to 1..99", () => {
+    useCart.setState({ items: [] });
+    useCart.getState().add(product, {}, 2);
+    useCart.getState().add(product, {}, 3);
+    assert.equal(useCart.getState().items.length, 1);
+    assert.equal(useCart.getState().items[0]?.quantity, 5);
+    assert.equal(useCart.getState().items[0]?.shippingCents, product.shippingCents);
+    const id = useCart.getState().items[0]!.id;
+    useCart.getState().setQuantity(id, Number.NaN);
+    assert.equal(useCart.getState().items[0]?.quantity, 1);
+    useCart.getState().setQuantity(id, 500);
+    assert.equal(useCart.getState().items[0]?.quantity, 99);
+    useCart.setState({ items: [] });
   });
 });

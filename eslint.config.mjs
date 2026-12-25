@@ -45,6 +45,12 @@ export default tseslint.config(
     },
   },
   {
+    // Build scripts run under Node.
+    files: ["**/scripts/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node } },
+    rules: { "no-console": "off" },
+  },
+  {
     files: ["apps/web/public/sw.js"],
     languageOptions: { globals: { ...globals.serviceworker } },
   },

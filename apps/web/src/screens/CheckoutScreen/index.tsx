@@ -26,6 +26,7 @@ export function CheckoutScreen() {
     groups,
     totalLabel,
     codFeeLabel,
+    shippingLabel,
     showCodFee,
     grandTotalLabel,
     placeOrderPending,
@@ -283,6 +284,10 @@ export function CheckoutScreen() {
               <dt className={styles.summaryLabel}>Items subtotal</dt>
               <dd>{totalLabel}</dd>
             </div>
+            <div className={styles.subOrderItemRow}>
+              <dt className={styles.summaryLabel}>Shipping</dt>
+              <dd>{shippingLabel}</dd>
+            </div>
             {showCodFee && (
               <div className={styles.subOrderItemRow}>
                 <dt className={styles.summaryLabel}>COD fee</dt>
@@ -295,8 +300,7 @@ export function CheckoutScreen() {
             </div>
           </dl>
           <p className={styles.subOrderShipping}>
-            Shipping and coupon discounts are finalized on the order. Each seller fulfills their part
-            separately.
+            Coupon discounts are applied on the order. Each seller fulfills their part separately.
           </p>
         </aside>
       </div>

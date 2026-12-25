@@ -21,7 +21,8 @@ export class LoggingInterceptor implements NestInterceptor {
 
   private log(req: Request, status: number, startedAt: number): void {
     const ms = Date.now() - startedAt;
-    const line = `${req.method} ${req.url} ${status} ${ms}ms`;
+    // Path only: query strings can carry buyer email / order ids.
+    const line = `${req.method} ${req.url.split("?")[0]} ${status} ${ms}ms`;
     if (status >= 500) this.logger.error(line);
     else if (status >= 400) this.logger.warn(line);
     else this.logger.log(line);

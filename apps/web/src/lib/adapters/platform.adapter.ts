@@ -27,11 +27,13 @@ export const platformAdapter = {
   shops: async (token: string): Promise<AdminShopView[]> =>
     (await httpGet<AdminShopSummary[]>("/platform/shops", token)).map(mapAdminShop),
   setShopStatus: async (token: string, id: string, status: string): Promise<ShopView> =>
-    mapShop(await httpPatch<Shop>(`/platform/shops/${id}/status`, { status }, token)),
+    mapShop(await httpPatch<Shop>(`/platform/shops/${encodeURIComponent(id)}/status`, { status }, token)),
   products: async (token: string): Promise<ProductView[]> =>
     (await httpGet<Product[]>("/platform/products", token)).map(mapProduct),
   setProductStatus: async (token: string, id: string, status: string): Promise<ProductView> =>
-    mapProduct(await httpPatch<Product>(`/platform/products/${id}/status`, { status }, token)),
+    mapProduct(
+      await httpPatch<Product>(`/platform/products/${encodeURIComponent(id)}/status`, { status }, token),
+    ),
   orders: async (token: string): Promise<OrderView[]> =>
     (await httpGet<Order[]>("/platform/orders", token)).map(mapOrder),
   disputes: async (token: string): Promise<DisputeView[]> =>
@@ -43,12 +45,16 @@ export const platformAdapter = {
     resolutionNote?: string,
   ): Promise<DisputeView> =>
     mapDispute(
-      await httpPatch<Dispute>(`/platform/disputes/${id}/resolve`, { status, resolutionNote }, token),
+      await httpPatch<Dispute>(
+        `/platform/disputes/${encodeURIComponent(id)}/resolve`,
+        { status, resolutionNote },
+        token,
+      ),
     ),
   payouts: async (token: string): Promise<AdminPayoutView[]> =>
     (await httpGet<Array<Payout & { shopName: string }>>("/platform/payouts", token)).map(mapAdminPayout),
   payoutPaid: async (token: string, id: string): Promise<PayoutView> =>
-    mapPayout(await httpPatch<Payout>(`/platform/payouts/${id}/paid`, {}, token)),
+    mapPayout(await httpPatch<Payout>(`/platform/payouts/${encodeURIComponent(id)}/paid`, {}, token)),
   settings: (token: string, body: { commissionRate?: number; codFeeCents?: number }) =>
     httpPatch<{ commissionRate: number; codFeeCents: number }>("/platform/settings", body, token),
 };

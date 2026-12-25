@@ -7,9 +7,9 @@ export const accountAdapter = {
   wishlist: async (token: string): Promise<ProductView[]> =>
     (await httpGet<Product[]>("/account/wishlist", token)).map(mapProduct),
   addWishlist: (token: string, productId: string) =>
-    httpPost<{ added: boolean }>(`/account/wishlist/${productId}`, {}, token),
+    httpPost<{ added: boolean }>(`/account/wishlist/${encodeURIComponent(productId)}`, {}, token),
   removeWishlist: (token: string, productId: string) =>
-    httpDelete<{ removed: boolean }>(`/account/wishlist/${productId}`, token),
+    httpDelete<{ removed: boolean }>(`/account/wishlist/${encodeURIComponent(productId)}`, token),
   myReviews: async (token: string): Promise<AccountReviewView[]> =>
     (await httpGet<Array<Review & { productTitle: string }>>("/account/reviews", token)).map(
       mapAccountReview,

@@ -10,6 +10,10 @@ export function rateLimit(options: { windowMs: number; max: number }) {
 
   return (req: Request, res: Response, next: NextFunction): void => {
     const now = Date.now();
+    // Opportunistic sweep so expired per-IP entries cannot grow unbounded.
+    if (hits.size > 10_000) {
+      for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k);
+    }
     const key = req.ip ?? req.socket.remoteAddress ?? "unknown";
     const entry = hits.get(key);
 
@@ -24,7 +28,7 @@ export function rateLimit(options: { windowMs: number; max: number }) {
         statusCode: 429,
         message: "Too many requests. Please slow down and try again shortly.",
         error: "Too Many Requests",
-        path: req.url,
+        path: req.url.split("?")[0],
         timestamp: new Date().toISOString(),
       });
       return;

@@ -67,9 +67,19 @@ export class AccountController {
     const parsed = ReviewInputSchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
     const product = this.catalog.product(parsed.data.productId);
+    if (this.data.reviews.some((r) => r.userId === user.id && r.productId === product.id))
+      throw new BadRequestException("You have already reviewed this product.");
+    // Verified means a delivered sub-order contained the product — a
+    // pending or cancelled order must not mint a verified badge.
     const verified = this.data
       .ordersForBuyer(user.id)
-      .some((o) => o.subOrders.some((s) => s.items.some((i) => i.productId === product.id)));
+      .some((o) =>
+        o.subOrders.some(
+          (s) =>
+            ["delivered", "completed", "delivered_paid"].includes(s.status) &&
+            s.items.some((i) => i.productId === product.id),
+        ),
+      );
     const review: Review = {
       id: `rev-${randomUUID().slice(0, 8)}`,
       productId: product.id,
@@ -82,14 +92,12 @@ export class AccountController {
       createdAt: new Date().toISOString(),
     };
     this.data.reviews.push(review);
-    // keep product + shop aggregates honest
-    const all = this.data.reviews.filter((r) => r.productId === product.id);
+    // Keep the product aggregate honest (incremental mean).
     product.reviewsCount += 1;
     product.rating =
       Math.round(
         ((product.rating * (product.reviewsCount - 1) + review.rating) / product.reviewsCount) * 10,
       ) / 10;
-    void all;
     return review;
   }
 
@@ -107,6 +115,12 @@ export class AccountController {
     const found = this.data.subOrderById(parsed.data.subOrderId);
     if (!found) throw new BadRequestException("Sub-order not found.");
     if (found.order.buyerId !== user.id) throw new ForbiddenException("This order belongs to another buyer.");
+    if (
+      this.data.disputes.some(
+        (d) => d.subOrderId === found.sub.id && d.buyerId === user.id && d.status === "open",
+      )
+    )
+      throw new BadRequestException("A dispute is already open for this sub-order.");
     const dispute: Dispute = {
       id: `dispute-${randomUUID().slice(0, 8)}`,
       orderId: found.order.id,

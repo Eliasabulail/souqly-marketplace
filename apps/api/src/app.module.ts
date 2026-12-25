@@ -1,5 +1,4 @@
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { AccountModule } from "./account/account.module";
 import { AuthGuard, AuthModule } from "./auth/auth.module";
@@ -13,8 +12,9 @@ import { PlatformModule } from "./platform/platform.module";
 import { SellerModule } from "./seller/seller.module";
 
 @Module({
+  // Env is parsed once in config/env.ts (the only process.env reader);
+  // no ConfigModule needed.
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
     DataModule,
     AuthModule,
     HealthModule,

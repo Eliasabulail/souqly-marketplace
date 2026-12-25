@@ -100,7 +100,20 @@ export class OrdersService {
     if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
     const { email, couponCode, paymentMethod, codDetails, items } = parsed.data;
 
-    const lines = items.map((line) => ({ line, product: this.catalog.product(line.productId) }));
+    // Merge duplicate lines (same product + personalization) BEFORE the
+    // stock check — per-line checks let 6+6 through against stock 9 and
+    // double-charged per-line shipping.
+    const merged = new Map<string, (typeof items)[number]>();
+    for (const item of items) {
+      const key = `${item.productId}\u0000${JSON.stringify(item.personalization)}`;
+      const existing = merged.get(key);
+      if (existing) existing.quantity += item.quantity;
+      else merged.set(key, { ...item });
+    }
+    const lines = [...merged.values()].map((line) => ({
+      line,
+      product: this.catalog.product(line.productId),
+    }));
     for (const { line, product } of lines) {
       if (product.stock < line.quantity) {
         throw new BadRequestException(`Only ${product.stock} left of "${product.title}".`);
@@ -128,6 +141,10 @@ export class OrdersService {
       ? this.data.coupons.find((c) => c.active && c.code.toUpperCase() === couponCode.toUpperCase())
       : undefined;
     if (couponCode && !coupon) throw new BadRequestException(`Coupon not found: ${couponCode}`);
+    if (coupon?.expiresAt && new Date(coupon.expiresAt).getTime() <= Date.now())
+      throw new BadRequestException(`Coupon ${coupon.code} has expired.`);
+    if (coupon && coupon.shopId !== null && !lines.some((l) => l.product.shopId === coupon.shopId))
+      throw new BadRequestException(`Coupon ${coupon.code} does not apply to the shops in this cart.`);
 
     const orderId = `order-${randomUUID().replaceAll("-", "").slice(0, 16)}`;
     const byShop = new Map<string, typeof lines>();
@@ -223,17 +240,19 @@ export class OrdersService {
 
   private recomputeOrderStatus(order: Order) {
     const statuses = order.subOrders.map((s) => s.status);
-    const all = (s: SubOrderStatus) => statuses.every((x) => x === s);
-    if (all("cancelled")) order.status = "cancelled";
-    else if (statuses.every((s) => ["delivered", "completed", "delivered_paid"].includes(s))) {
+    // Cancelled/refused sub-orders do not drag the whole order backwards
+    // when other sellers fulfilled theirs.
+    const active = statuses.filter((s) => s !== "cancelled" && s !== "refused");
+    if (active.length === 0) {
+      order.status = statuses.includes("cancelled") ? "cancelled" : "refused";
+    } else if (active.every((s) => ["delivered", "completed", "delivered_paid"].includes(s))) {
       order.status =
-        statuses.includes("delivered_paid") && !statuses.includes("delivered")
-          ? "delivered_paid"
-          : "delivered";
-    } else if (statuses.includes("shipped")) order.status = "shipped";
-    else if (statuses.includes("confirmed")) order.status = "confirmed";
-    else if (statuses.includes("paid")) order.status = "paid";
-    else order.status = statuses[0] ?? order.status;
+        active.includes("delivered_paid") && !active.includes("delivered") ? "delivered_paid" : "delivered";
+    } else if (active.includes("shipped")) order.status = "shipped";
+    else if (active.includes("confirmed")) order.status = "confirmed";
+    else if (active.includes("paid")) order.status = "paid";
+    else if (active.includes("pending_confirmation")) order.status = "pending_confirmation";
+    else order.status = active[0] ?? order.status;
   }
 
   /** Allowed status transitions per payment method. */
@@ -277,6 +296,8 @@ export class OrdersService {
       if (p) {
         p.stock += item.quantity;
         p.soldCount = Math.max(0, p.soldCount - item.quantity);
+        const shop = this.data.shopById(sub.shopId);
+        if (shop) shop.salesCount = Math.max(0, shop.salesCount - item.quantity);
       }
     }
   }
@@ -320,6 +341,9 @@ export class OrdersService {
   async stripeSession(orderId: string) {
     const order = this.data.orderById(orderId);
     if (!order) throw new NotFoundException(`Order not found: ${orderId}`);
+    if (order.paymentMethod !== "stripe") throw new BadRequestException("This is not a Stripe order.");
+    if (order.status !== "pending_payment")
+      throw new BadRequestException(`Order is ${order.status}; it cannot be paid again.`);
     if (!this.stripeConfigured) {
       return {
         status: "not_configured",
@@ -359,9 +383,20 @@ export class OrdersService {
   async paddleCheckout(orderId: string) {
     const order = this.data.orderById(orderId);
     if (!order) throw new NotFoundException(`Order not found: ${orderId}`);
+    if (order.paymentMethod !== "paddle") throw new BadRequestException("This is not a Paddle order.");
+    if (order.status !== "pending_payment")
+      throw new BadRequestException(`Order is ${order.status}; it cannot be paid again.`);
     if (order.subOrders.some((s) => !s.isDigital)) {
       throw new BadRequestException(
         "Paddle covers digital products only; this order contains physical items.",
+      );
+    }
+    // The transaction below is built from undiscounted unit prices; until
+    // Paddle discount wiring lands, refuse coupon orders rather than
+    // overcharging the buyer.
+    if (order.subOrders.some((s) => s.discountCents > 0)) {
+      throw new BadRequestException(
+        "Coupon discounts are not yet supported on Paddle checkout. Remove the coupon or pay with Stripe.",
       );
     }
     if (!this.paddleConfigured) {

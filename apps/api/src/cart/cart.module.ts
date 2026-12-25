@@ -26,11 +26,17 @@ export class CartService {
   private carts = new Map<string, CartItem[]>();
   constructor(private readonly catalog: CatalogService) {}
 
+  private assertSession(sessionId: string): void {
+    if (!sessionId || sessionId.length > 128) throw new BadRequestException("Invalid cart session id.");
+  }
+
   getCart(sessionId: string): CartItem[] {
+    this.assertSession(sessionId);
     return this.carts.get(sessionId) ?? [];
   }
 
   addItem(sessionId: string, input: unknown): CartItem {
+    this.assertSession(sessionId);
     const parsed = AddToCartSchema.safeParse(input);
     if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
     const product = this.catalog.product(parsed.data.productId);
@@ -48,15 +54,31 @@ export class CartService {
       shopSlug: product.shopSlug,
       shopName: product.shopName,
       isDigital: product.isDigital,
+      freeShipping: product.freeShipping,
+      shippingCents: product.shippingCents,
       personalization: parsed.data.personalization,
     };
     const cart = this.getCart(sessionId);
+    // Merge repeat adds of the same product + personalization; cap the
+    // cart so a public endpoint cannot grow memory without bound.
+    const existing = cart.find(
+      (i) =>
+        i.productId === item.productId &&
+        JSON.stringify(i.personalization) === JSON.stringify(item.personalization),
+    );
+    if (existing) {
+      existing.quantity = Math.min(99, existing.quantity + item.quantity);
+      this.carts.set(sessionId, cart);
+      return existing;
+    }
+    if (cart.length >= 100) throw new BadRequestException("Cart is full (100 lines).");
     cart.push(item);
     this.carts.set(sessionId, cart);
     return item;
   }
 
   removeItem(sessionId: string, itemId: string): CartItem[] {
+    this.assertSession(sessionId);
     const cart = this.getCart(sessionId).filter((i) => i.id !== itemId);
     this.carts.set(sessionId, cart);
     return cart;

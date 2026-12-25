@@ -15,7 +15,11 @@ export function parseChatSseBuffer(buffer: string): { events: ChatStreamEvent[];
   const events: ChatStreamEvent[] = [];
   for (const chunk of chunks) {
     if (!chunk.startsWith("data: ")) continue;
-    events.push(JSON.parse(chunk.slice(6)) as ChatStreamEvent);
+    try {
+      events.push(JSON.parse(chunk.slice(6)) as ChatStreamEvent);
+    } catch {
+      /* skip a malformed event instead of killing the whole stream */
+    }
   }
   return { events, rest };
 }
@@ -41,5 +45,10 @@ export async function* streamChat(request: ChatStreamRequest): AsyncGenerator<Ch
     const parsed = parseChatSseBuffer(buffer);
     buffer = parsed.rest;
     for (const event of parsed.events) yield mapChatEvent(event);
+  }
+  // Flush any final event that arrived without a trailing blank line.
+  buffer += decoder.decode();
+  if (buffer.trim()) {
+    for (const event of parseChatSseBuffer(`${buffer}\n\n`).events) yield mapChatEvent(event);
   }
 }

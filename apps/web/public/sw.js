@@ -1,5 +1,5 @@
-/* Souqly service worker — offline shell + asset caching (PWA basics). */
-const CACHE = "souqly-v2";
+/* Souqly service worker — offline shell + static asset caching (PWA basics). */
+const CACHE = "souqly-v3";
 const CORE = ["/", "/offline", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -13,6 +13,14 @@ self.addEventListener("activate", (event) => {
   );
   self.clients.claim();
 });
+
+function isStaticAsset(url) {
+  return (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname === "/manifest.webmanifest"
+  );
+}
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
@@ -29,15 +37,36 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
+  if (isStaticAsset(url)) {
+    // Immutable build assets + icons: cache-first, successful responses only.
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          }),
+      ),
+    );
+    return;
+  }
+
+  // Everything else (RSC payloads, page data): network-first so shoppers
+  // never see stale prices; fall back to cache only when offline.
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy));
-          return response;
-        }),
-    ),
+        }
+        return response;
+      })
+      .catch(() => caches.match(request)),
   );
 });

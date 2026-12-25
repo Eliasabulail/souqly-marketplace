@@ -39,7 +39,9 @@ export class CatalogService {
   }
   shop(slug: string): Shop & { productsCount: number } {
     const shop = this.data.shopBySlug(slug);
-    if (!shop || shop.status === "suspended") throw new NotFoundException(`Shop not found: ${slug}`);
+    // Pending shops are unapproved and suspended shops are removed:
+    // neither is publicly visible.
+    if (!shop || shop.status !== "active") throw new NotFoundException(`Shop not found: ${slug}`);
     return {
       ...shop,
       productsCount: this.data.productsForShop(shop.id).filter((p) => p.status === "active").length,
@@ -61,7 +63,9 @@ export class CatalogService {
     if (!q) {
       scored = pool.map((p) => ({ p, score: p.soldCount }));
     } else {
-      const words = q.split(/\s+/).filter((w) => w.length > 2);
+      const split = q.split(/\s+/).filter((w) => w.length > 2);
+      // Short queries ("tv", "4k") still search instead of scoring noise.
+      const words = split.length ? split : [q];
       scored = pool
         .map((p) => {
           const haystack = [p.title, p.description, p.categorySlug, p.shopName, ...p.tags]

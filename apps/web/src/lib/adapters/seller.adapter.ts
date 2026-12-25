@@ -36,9 +36,9 @@ export const sellerAdapter = {
   createProduct: async (token: string, body: unknown): Promise<ProductView> =>
     mapProduct(await httpPost<Product>("/seller/products", body, token)),
   updateProduct: async (token: string, id: string, body: unknown): Promise<ProductView> =>
-    mapProduct(await httpPatch<Product>(`/seller/products/${id}`, body, token)),
+    mapProduct(await httpPatch<Product>(`/seller/products/${encodeURIComponent(id)}`, body, token)),
   deleteProduct: (token: string, id: string) =>
-    httpDelete<{ deleted: boolean }>(`/seller/products/${id}`, token),
+    httpDelete<{ deleted: boolean }>(`/seller/products/${encodeURIComponent(id)}`, token),
   listingAssist: (token: string, body: unknown) =>
     httpPost<ListingAssistResult>("/seller/ai/listing-assist", body, token),
   orders: async (token: string): Promise<SellerSubOrderView[]> =>
@@ -54,13 +54,19 @@ export const sellerAdapter = {
     status: string,
     trackingNote?: string,
   ): Promise<SubOrderView> =>
-    mapSubOrder(await httpPatch<SubOrder>(`/seller/orders/${subId}/status`, { status, trackingNote }, token)),
+    mapSubOrder(
+      await httpPatch<SubOrder>(
+        `/seller/orders/${encodeURIComponent(subId)}/status`,
+        { status, trackingNote },
+        token,
+      ),
+    ),
   coupons: async (token: string): Promise<CouponView[]> =>
     (await httpGet<Coupon[]>("/seller/coupons", token)).map(mapCoupon),
   createCoupon: async (token: string, body: unknown): Promise<CouponView> =>
     mapCoupon(await httpPost<Coupon>("/seller/coupons", body, token)),
   deleteCoupon: (token: string, id: string) =>
-    httpDelete<{ deleted: boolean }>(`/seller/coupons/${id}`, token),
+    httpDelete<{ deleted: boolean }>(`/seller/coupons/${encodeURIComponent(id)}`, token),
   earnings: async (token: string): Promise<EarningsView> =>
     mapEarnings(await httpGet<EarningsInfo>("/seller/earnings", token)),
   requestPayout: async (token: string): Promise<PayoutView> =>

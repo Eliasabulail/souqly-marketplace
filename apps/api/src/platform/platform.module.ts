@@ -57,19 +57,16 @@ export class PlatformController {
   shops(@CurrentUser() user: AuthUser): AdminShopSummary[] {
     this.admin(user);
     return this.data.shops.map((shop) => {
-      const subs = this.data
-        .subOrdersForShop(shop.id)
-        .filter(
-          (s) =>
-            !["pending_payment", "pending_confirmation", "cancelled", "refused", "refunded"].includes(
-              s.status,
-            ),
-        );
+      const allSubs = this.data.subOrdersForShop(shop.id);
+      const subs = allSubs.filter(
+        (s) =>
+          !["pending_payment", "pending_confirmation", "cancelled", "refused", "refunded"].includes(s.status),
+      );
       return {
         ...shop,
         ownerEmail: this.data.userById(shop.ownerId)?.email ?? "unknown",
         productsCount: this.data.productsForShop(shop.id).length,
-        ordersCount: this.data.subOrdersForShop(shop.id).length,
+        ordersCount: allSubs.length,
         revenueCents: subs.reduce((sum, s) => sum + s.subtotalCents - s.discountCents, 0),
         commissionCents: subs.reduce((sum, s) => sum + s.commissionCents, 0),
       };
@@ -123,6 +120,7 @@ export class PlatformController {
     this.admin(user);
     const dispute = this.data.disputes.find((d) => d.id === id);
     if (!dispute) throw new NotFoundException(`Dispute not found: ${id}`);
+    if (dispute.status !== "open") throw new BadRequestException(`Dispute is already ${dispute.status}.`);
     const parsed = ResolveDisputeBodySchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
     dispute.status = parsed.data.status;

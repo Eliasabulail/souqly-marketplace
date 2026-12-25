@@ -20,10 +20,12 @@ export const catalogAdapter = {
   categories: async (): Promise<CategoryView[]> =>
     (await httpGetCached<Category[]>("/categories")).map(mapCategory),
   category: async (slug: string): Promise<CategoryView> =>
-    mapCategory(await httpGetCached<Category>(`/categories/${slug}`)),
+    mapCategory(await httpGetCached<Category>(`/categories/${encodeURIComponent(slug)}`)),
   shops: async (): Promise<ShopView[]> => (await httpGetCached<Shop[]>("/shops")).map(mapShop),
   shop: async (slug: string): Promise<ShopDetailView> =>
-    mapShopDetail(await httpGetCached<Shop & { productsCount: number }>(`/shops/${slug}`)),
+    mapShopDetail(
+      await httpGetCached<Shop & { productsCount: number }>(`/shops/${encodeURIComponent(slug)}`),
+    ),
   products: async (params: ProductQuery = {}): Promise<ProductView[]> => {
     const qs = new URLSearchParams();
     if (params.q) qs.set("q", params.q);
@@ -51,7 +53,7 @@ export const catalogAdapter = {
   recommendations: async (category?: string, limit = 12): Promise<ProductView[]> =>
     (
       await httpGetCached<Product[]>(
-        `/recommendations?limit=${limit}${category ? `&category=${category}` : ""}`,
+        `/recommendations?limit=${limit}${category ? `&category=${encodeURIComponent(category)}` : ""}`,
       )
     ).map(mapProduct),
 };

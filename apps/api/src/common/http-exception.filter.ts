@@ -38,7 +38,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
             message,
             error,
             details: record,
-            path: req.url,
+            path: req.url.split("?")[0],
             timestamp: new Date().toISOString(),
           });
           return;
@@ -54,7 +54,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       statusCode: status,
       message,
       error,
-      path: req.url,
+      path: req.url.split("?")[0],
       timestamp: new Date().toISOString(),
     });
   }

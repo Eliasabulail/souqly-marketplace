@@ -166,7 +166,7 @@ Postgres + RLS is the next backend phase).
 - Paddle overlay + webhooks (paid → delivery) and Stripe webhook: session/
   transaction creation code is in and env-gated, untested against live APIs.
 - Real OpenRouter agent untested live (no key used in this build).
-- Product images are placeholders; no upload/storage wiring yet.
+- Product photos are hotlinked demo-catalog images; no upload/storage wiring yet, and seller image URLs are not re-hosted.
 - Semantic search is keyword scoring; pgvector column exists.
 - Konva personalization editor preview not built; personalization values are
   collected and saved on the order.

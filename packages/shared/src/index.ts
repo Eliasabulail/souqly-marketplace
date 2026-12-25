@@ -31,13 +31,16 @@ export const AuthUserSchema = z.object({
 export type AuthUser = z.infer<typeof AuthUserSchema>;
 
 export const SignupSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
+  email: z.string().email().max(254),
+  password: z.string().min(6).max(128),
   displayName: z.string().min(1).max(80),
   accountType: z.enum(["buyer", "seller"]).default("buyer"),
 });
 export type SignupInput = z.infer<typeof SignupSchema>;
-export const LoginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
+export const LoginSchema = z.object({
+  email: z.string().email().max(254),
+  password: z.string().min(1).max(128),
+});
 export type LoginInput = z.infer<typeof LoginSchema>;
 
 /* ---------- Catalog ---------- */
@@ -71,14 +74,19 @@ export const ShopSchema = z.object({
 export type Shop = z.infer<typeof ShopSchema>;
 
 export const PersonalizationFieldSchema = z.object({
-  key: z.string(),
-  label: z.string(),
+  key: z.string().min(1).max(60),
+  label: z.string().min(1).max(120),
   type: z.enum(["text", "textarea", "color", "select"]),
   required: z.boolean().default(false),
-  placeholder: z.string().optional(),
-  maxLength: z.number().optional(),
-  options: z.array(z.string()).optional(),
+  placeholder: z.string().max(160).optional(),
+  maxLength: z.number().int().min(1).max(2000).optional(),
+  options: z.array(z.string().max(80)).max(24).optional(),
 });
+
+/** Buyer-supplied personalization values: bounded keys/values/count. */
+export const PersonalizationSchema = z
+  .record(z.string().min(1).max(60), z.string().max(500))
+  .refine((v) => Object.keys(v).length <= 12, { message: "Too many personalization fields." });
 export type PersonalizationField = z.infer<typeof PersonalizationFieldSchema>;
 
 export const ProductStatusSchema = z.enum(["active", "hidden", "pending"]);
@@ -110,7 +118,10 @@ export const ProductSchema = z.object({
   isDigital: z.boolean().default(false),
   freeShipping: z.boolean().default(false),
   shippingCents: z.number().int().nonnegative().default(0),
-  attributes: z.record(z.string(), z.string()).default({}),
+  attributes: z
+    .record(z.string().min(1).max(60), z.string().max(300))
+    .refine((v) => Object.keys(v).length <= 24, { message: "Too many attributes." })
+    .default({}),
   personalizationFields: z.array(PersonalizationFieldSchema).default([]),
   tags: z.array(z.string()).default([]),
   status: ProductStatusSchema.default("active"),
@@ -128,7 +139,12 @@ export const ProductInputSchema = z.object({
   priceCents: z.number().int().positive().max(10000000),
   compareAtCents: z.number().int().positive().nullable().default(null),
   stock: z.number().int().nonnegative().max(1000000).default(100),
-  gradient: z.string().max(80).default("from-orange-500 to-rose-500"),
+  // Allowlisted Tailwind gradient pair only — this string lands in a
+  // className, so arbitrary seller classes must never reach the DOM.
+  gradient: z
+    .string()
+    .regex(/^from-[a-z]+-[0-9]{3} to-[a-z]+-[0-9]{3}$/)
+    .default("from-orange-500 to-rose-500"),
   emoji: z.string().max(8).default("🛍️"),
   imageUrl: z.string().url().nullable().default(null),
   images: z.array(z.string().url()).max(12).default([]),
@@ -218,14 +234,16 @@ export const CartItemSchema = z.object({
   shopSlug: z.string(),
   shopName: z.string(),
   isDigital: z.boolean().default(false),
-  personalization: z.record(z.string(), z.string()).default({}),
+  freeShipping: z.boolean().default(false),
+  shippingCents: z.number().int().nonnegative().default(0),
+  personalization: PersonalizationSchema.default({}),
 });
 export type CartItem = z.infer<typeof CartItemSchema>;
 
 export const AddToCartSchema = z.object({
   productId: z.string(),
   quantity: z.number().int().positive().max(99).default(1),
-  personalization: z.record(z.string(), z.string()).default({}),
+  personalization: PersonalizationSchema.default({}),
 });
 export type AddToCartInput = z.infer<typeof AddToCartSchema>;
 
@@ -281,7 +299,7 @@ export const OrderItemSchema = z.object({
   gradient: z.string().default("from-orange-500 to-rose-500"),
   emoji: z.string().default("🛍️"),
   imageUrl: z.string().url().nullable().default(null),
-  personalization: z.record(z.string(), z.string()).default({}),
+  personalization: PersonalizationSchema.default({}),
 });
 export type OrderItem = z.infer<typeof OrderItemSchema>;
 
@@ -337,10 +355,11 @@ export const CreateOrderSchema = z.object({
       z.object({
         productId: z.string(),
         quantity: z.number().int().positive().max(99),
-        personalization: z.record(z.string(), z.string()).default({}),
+        personalization: PersonalizationSchema.default({}),
       }),
     )
-    .min(1),
+    .min(1)
+    .max(50),
 });
 export type CreateOrderInput = z.infer<typeof CreateOrderSchema>;
 
@@ -395,12 +414,15 @@ export const ChatMessageSchema = z.object({
 export type ChatMessage = z.infer<typeof ChatMessageSchema>;
 
 export const ChatRequestSchema = z.object({
-  /** optional: scope the agent to one shop (shop page chat) */
-  shopSlug: z.string().optional(),
-  conversationId: z.string().optional(),
+  /** optional: scope the agent to one shop (shop page chat). Slug-shaped
+   *  only — it is interpolated into the system prompt. */
+  shopSlug: z.string().max(40).regex(slugRe).optional(),
+  conversationId: z.string().max(64).optional(),
   message: z.string().min(1).max(2000),
+  // Client history may never carry a system role (prompt injection) and
+  // each turn is bounded so history cannot blow up the model context.
   history: z
-    .array(z.object({ role: ChatRoleSchema, content: z.string() }))
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) }))
     .max(30)
     .default([]),
 });
@@ -416,7 +438,7 @@ export type ChatStreamEvent =
 
 export const ListingAssistInputSchema = z.object({
   keywords: z.string().min(3).max(300),
-  categorySlug: z.string().min(1),
+  categorySlug: z.string().min(1).max(80),
   priceUsd: z.number().positive().max(100000).optional(),
 });
 export type ListingAssistInput = z.infer<typeof ListingAssistInputSchema>;

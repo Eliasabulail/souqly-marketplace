@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { formatPrice, type Order, type PaymentMethod } from "@ai-store/shared";
 import { useShallow } from "zustand/react/shallow";
 import { ordersAdapter } from "@/lib/adapters/orders.adapter";
@@ -23,6 +23,11 @@ export function useCheckoutScreen() {
   const token = useAuth((s) => s.token);
   const user = useAuth((s) => s.user);
   const [email, setEmail] = useState(user?.email ?? "");
+  // Auth rehydrates after mount; fill the email once the user appears
+  // (without overwriting anything the buyer typed).
+  useEffect(() => {
+    if (user?.email) setEmail((current) => current || user.email);
+  }, [user?.email]);
   const [couponCode, setCouponCode] = useState("");
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [cod, setCod] = useState<CodFormState>({ name: "", phone: "", address: "", city: "" });
@@ -52,6 +57,13 @@ export function useCheckoutScreen() {
         : (validMethods[0] ?? "stripe");
 
   const codFee = selected === "cod" ? (methodsInfo.data?.cod.feeCents ?? 0) : 0;
+  // Server charges shipping once per product line (not per unit); mirror
+  // that here so the displayed total matches the order total. Old
+  // persisted carts may lack shipping fields — treated as 0/free.
+  const shippingCents = items.reduce(
+    (sum, i) => sum + (i.isDigital || i.freeShipping ? 0 : (i.shippingCents ?? 0)),
+    0,
+  );
 
   const placeOrder = useMutation({
     mutationFn: () =>
@@ -171,15 +183,16 @@ export function useCheckoutScreen() {
       })),
     })),
     totalLabel: formatPrice(totalCents()),
+    shippingLabel: shippingCents === 0 ? "Free" : formatPrice(shippingCents),
     codFeeLabel: formatPrice(codFee),
     showCodFee: codFee > 0,
-    grandTotalLabel: formatPrice(totalCents() + codFee),
+    grandTotalLabel: formatPrice(totalCents() + shippingCents + codFee),
     placeOrderPending: placeOrder.isPending,
     submitLabel: placeOrder.isPending
       ? "Placing order…"
       : selected === "cod"
-        ? `Place COD order · pay ${formatPrice(totalCents() + codFee)} on delivery`
-        : `Place order · ${formatPrice(totalCents())}`,
+        ? `Place COD order · pay ${formatPrice(totalCents() + shippingCents + codFee)} on delivery`
+        : `Place order · ${formatPrice(totalCents() + shippingCents)}`,
     mobileTotalCaption: selected === "cod" ? "Pay on delivery" : "Total",
     mobileSubmitLabel: placeOrder.isPending
       ? "Placing order…"
@@ -188,6 +201,7 @@ export function useCheckoutScreen() {
         : `Place order · ${METHOD_META[selected].title}`,
     onSubmit: (e: FormEvent) => {
       e.preventDefault();
+      if (placeOrder.isPending) return;
       setMessage(null);
       placeOrder.mutate();
     },

@@ -41,6 +41,15 @@ const EnvSchema = z.object({
   STRIPE_SECRET_KEY: z.string().min(1).optional(),
 });
 
+// Local dev: load apps/api/.env (or ./.env) when present so the
+// documented copy-.env.example flow works. Host env always wins because
+// loadEnvFile does not overwrite variables that are already set.
+try {
+  process.loadEnvFile();
+} catch {
+  /* no .env file — host/shell env only */
+}
+
 // Host dashboards often leave optional vars present-but-empty; treat ""
 // as unset instead of failing validation on a blank paste.
 const rawEnv = Object.fromEntries(

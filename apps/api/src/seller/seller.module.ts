@@ -185,6 +185,9 @@ export class SellerService {
     const product = this.ownProduct(user, productId);
     const parsed = ProductInputSchema.partial().safeParse(input);
     if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
+    if (parsed.data.categorySlug && !this.data.categories.some((c) => c.slug === parsed.data.categorySlug)) {
+      throw new BadRequestException(`Unknown category: ${parsed.data.categorySlug}`);
+    }
     const { slug: _slug, ...rest } = parsed.data;
     Object.assign(product, rest);
     if (product.isDigital) {
@@ -219,7 +222,7 @@ export class SellerService {
     const parsed = CouponInputSchema.safeParse(input);
     if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
     const code = parsed.data.code.toUpperCase();
-    if (this.data.coupons.some((c) => c.code === code))
+    if (this.data.coupons.some((c) => c.code.toUpperCase() === code))
       throw new BadRequestException(`Coupon code ${code} already exists.`);
     const coupon: Coupon = {
       id: `cpn-${randomUUID().slice(0, 8)}`,
@@ -272,6 +275,12 @@ export class SellerService {
 
   requestPayout(user: AuthUser) {
     const info = this.earnings(user);
+    // Pending requests are not deducted from balanceCents, so without this
+    // guard a seller could stack duplicate full-balance payout requests.
+    if (info.payouts.some((p) => p.status === "pending"))
+      throw new BadRequestException(
+        "A payout request is already pending for this shop. Wait for it to be paid first.",
+      );
     if (info.balanceCents <= 0) throw new BadRequestException("No available balance to pay out yet.");
     const payout = {
       id: `payout-${randomUUID().slice(0, 8)}`,

@@ -26,6 +26,21 @@ interface CartState {
   hasPhysical: () => boolean;
 }
 
+const clampQuantity = (q: number) => (Number.isFinite(q) ? Math.min(99, Math.max(1, Math.trunc(q))) : 1);
+
+/** Merge a repeat add (same product + personalization) into one line. */
+function mergeLine(items: CartItem[], incoming: CartItem): CartItem[] {
+  const existing = items.find(
+    (i) =>
+      i.productId === incoming.productId &&
+      JSON.stringify(i.personalization) === JSON.stringify(incoming.personalization),
+  );
+  if (!existing) return [...items, { ...incoming, quantity: clampQuantity(incoming.quantity) }];
+  return items.map((i) =>
+    i.id === existing.id ? { ...i, quantity: clampQuantity(i.quantity + incoming.quantity) } : i,
+  );
+}
+
 /** Multi-seller cart: items from many shops, grouped by shop at checkout. */
 export const useCart = create<CartState>()(
   persist(
@@ -34,32 +49,31 @@ export const useCart = create<CartState>()(
       drawerOpen: false,
       add: (product, personalization = {}, quantity = 1) =>
         set((s) => ({
-          items: [
-            ...s.items,
-            {
-              id: crypto.randomUUID(),
-              productId: product.id,
-              slug: product.slug,
-              title: product.title,
-              priceCents: product.priceCents,
-              gradient: product.gradient,
-              emoji: product.emoji,
-              imageUrl: product.imageUrl,
-              quantity,
-              shopId: product.shopId,
-              shopSlug: product.shopSlug,
-              shopName: product.shopName,
-              isDigital: product.isDigital,
-              personalization,
-            },
-          ],
+          items: mergeLine(s.items, {
+            id: crypto.randomUUID(),
+            productId: product.id,
+            slug: product.slug,
+            title: product.title,
+            priceCents: product.priceCents,
+            gradient: product.gradient,
+            emoji: product.emoji,
+            imageUrl: product.imageUrl,
+            quantity,
+            shopId: product.shopId,
+            shopSlug: product.shopSlug,
+            shopName: product.shopName,
+            isDigital: product.isDigital,
+            freeShipping: product.freeShipping,
+            shippingCents: product.shippingCents,
+            personalization,
+          }),
           drawerOpen: true,
         })),
-      addItem: (item) => set((s) => ({ items: [...s.items, item], drawerOpen: true })),
+      addItem: (item) => set((s) => ({ items: mergeLine(s.items, item), drawerOpen: true })),
       remove: (id) => set((s) => ({ items: s.items.filter((i) => i.id !== id) })),
       setQuantity: (id, quantity) =>
         set((s) => ({
-          items: s.items.map((i) => (i.id === id ? { ...i, quantity: Math.max(1, quantity) } : i)),
+          items: s.items.map((i) => (i.id === id ? { ...i, quantity: clampQuantity(quantity) } : i)),
         })),
       clear: () => set({ items: [] }),
       setDrawerOpen: (open) => set({ drawerOpen: open }),

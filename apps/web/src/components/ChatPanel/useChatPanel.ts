@@ -37,7 +37,9 @@ export function useChatPanel(shopSlug?: string) {
     if (!message || busy) return;
     setInput("");
     setBusy(true);
-    const history = messages.map((m) => ({ role: m.role, content: m.content }));
+    // Server caps history at 30 turns / 2000 chars; send only the recent
+    // window so long conversations keep working instead of failing.
+    const history = messages.slice(-20).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
     setMessages((m) => [...m, { role: "user", content: message }, { role: "assistant", content: "" }]);
     try {
       for await (const event of streamChat({ message, history, shopSlug })) {
@@ -48,7 +50,10 @@ export function useChatPanel(shopSlug?: string) {
         } else if (event.type === "cart") {
           addItem(event.item as CartItem);
         } else if (event.type === "error") {
-          updateLast((msg) => ({ ...msg, content: event.message }));
+          updateLast((msg) => ({
+            ...msg,
+            content: msg.content ? `${msg.content}\n${event.message}` : event.message,
+          }));
         }
       }
     } catch {
