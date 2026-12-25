@@ -1,0 +1,32 @@
+export const styles = {
+  overlay: "fixed inset-0 z-50 flex items-end bg-black/40 sm:block",
+  panel:
+    "flex max-h-[92dvh] w-full flex-col rounded-t-3xl bg-white shadow-2xl sm:absolute sm:right-0 sm:top-0 sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none",
+  header: "flex items-center justify-between border-b px-5 py-4",
+  title: "text-lg font-bold",
+  closeButton: "flex h-11 w-11 items-center justify-center rounded-full text-xl hover:bg-neutral-100",
+  body: "flex-1 space-y-5 overflow-y-auto px-5 py-4",
+  emptyText: "py-10 text-center text-neutral-500",
+  groupTitle: "mb-2 text-sm font-bold",
+  groupSubtotal: "ml-2 font-normal text-neutral-500",
+  itemList: "space-y-3",
+  item: "flex gap-3 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5",
+  itemImage: "h-16 w-16 shrink-0 rounded-xl",
+  itemEmoji: "text-3xl",
+  itemBody: "min-w-0 flex-1",
+  itemTitle: "line-clamp-2 text-sm font-medium",
+  personalization: "text-xs text-neutral-500 capitalize",
+  deliveryNote: "text-xs text-emerald-600",
+  itemActions: "mt-1.5 flex items-center gap-3",
+  itemPrice: "font-extrabold text-brand-700",
+  quantityControls: "flex items-center gap-1 text-sm",
+  quantityButton:
+    "flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-neutral-300 active:scale-95",
+  quantityValue: "min-w-[20px] text-center font-semibold",
+  removeButton: "flex min-h-[44px] items-center px-1 text-xs text-red-600 hover:underline",
+  footer: "border-t px-5 pt-4",
+  totalRow: "mb-3 flex justify-between font-bold",
+  checkoutLink:
+    "flex min-h-[52px] items-center justify-center rounded-xl bg-brand-600 font-bold text-white hover:bg-brand-700",
+  footerNote: "mt-2 text-center text-xs text-neutral-500",
+} as const;

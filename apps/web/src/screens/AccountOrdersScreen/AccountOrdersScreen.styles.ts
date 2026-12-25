@@ -1,0 +1,30 @@
+export const styles = {
+  loadingText: "py-10 text-center text-neutral-500",
+  emptyLink:
+    "mt-4 inline-block rounded-xl bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700",
+  root: "space-y-5",
+  noticeText: "rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800",
+  orderCard: "rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5",
+  orderHeader: "flex flex-wrap items-center justify-between gap-2",
+  orderTitle: "font-extrabold",
+  orderMeta: "text-sm text-neutral-500",
+  orderTotalWrap: "flex items-center gap-3",
+  orderTotal: "text-lg font-extrabold",
+  codNote: "mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900",
+  subOrderList: "mt-4 space-y-4",
+  subOrderCard: "rounded-2xl bg-neutral-50 p-4 ring-1 ring-black/5",
+  shopLink: "font-bold hover:underline",
+  itemList: "mt-2 space-y-1 text-sm",
+  itemRow: "flex justify-between",
+  personalization: "text-neutral-500",
+  itemPrice: "font-medium",
+  trackingNote: "mt-1.5 text-xs text-neutral-500",
+  subActions: "mt-3 flex flex-wrap gap-2",
+  confirmButton:
+    "rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700",
+  disputeButton: "rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 ring-neutral-300 hover:bg-white",
+  disputeForm: "mt-3 space-y-2 rounded-xl bg-white p-3 ring-1 ring-black/5",
+  disputeSubmit:
+    "rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-50",
+  cancelButton: "mt-4 text-sm font-semibold text-red-600 hover:underline",
+} as const;

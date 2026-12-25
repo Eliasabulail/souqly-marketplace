@@ -1,0 +1,20 @@
+export const styles = {
+  header: "mb-4 flex items-center justify-between",
+  title: "text-lg font-extrabold",
+  addLink: "rounded-xl bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700",
+  loadingText: "py-10 text-center text-neutral-500",
+  list: "space-y-3",
+  card: "flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5",
+  productImage: "h-16 w-16 shrink-0 rounded-2xl",
+  productEmoji: "text-4xl",
+  cardBody: "min-w-0 flex-1",
+  productTitle: "line-clamp-1 font-bold hover:underline",
+  productMeta: "text-sm text-neutral-500",
+  priceWrap: "text-right",
+  price: "text-lg font-extrabold text-brand-700",
+  compareAtPrice: "text-sm text-neutral-400 line-through",
+  actions: "flex gap-2",
+  editLink: "rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 ring-neutral-300 hover:bg-neutral-50",
+  deleteButton:
+    "rounded-lg px-3 py-1.5 text-sm font-semibold text-red-600 ring-1 ring-red-200 hover:bg-red-50",
+} as const;

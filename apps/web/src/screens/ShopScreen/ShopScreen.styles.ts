@@ -1,0 +1,15 @@
+export const styles = {
+  notFound: "py-16 text-center",
+  notFoundTitle: "text-lg font-bold",
+  mutedText: "mt-1 text-neutral-500",
+  backLink: "mt-4 inline-block font-semibold text-brand-700 hover:underline",
+  root: "py-6",
+  headerCard: "rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5",
+  headerRow: "flex flex-wrap items-center gap-4",
+  avatar: "flex h-16 w-16 items-center justify-center rounded-3xl text-3xl font-extrabold text-white",
+  headerBody: "min-w-0 flex-1",
+  title: "text-2xl font-extrabold",
+  salesLine: "mt-1 text-sm text-neutral-500",
+  askAiLink: "rounded-xl bg-neutral-900 px-5 py-3 font-semibold text-white hover:bg-neutral-700",
+  listingWrap: "mt-6",
+} as const;

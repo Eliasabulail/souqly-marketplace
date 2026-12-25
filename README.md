@@ -197,6 +197,22 @@ Enforced by tooling — run before committing: `pnpm lint`, `pnpm format:check`,
   data cache); user-specific data is no-store. TanStack Query keys come from
   `lib/query-keys.ts` factory; Zustand via selectors/`useShallow`, never
   whole-store subscriptions.
+- **Component structure:** every component lives in its own folder —
+  shared components in `apps/web/src/components/<Name>/`, layouts in
+  `apps/web/src/components/layouts/<Name>/`, route screens in
+  `apps/web/src/screens/<Name>Screen/` (app `page.tsx`/`layout.tsx` files
+  stay thin: route config + render the screen/layout). Each folder has
+  `index.tsx` (JSX only — no adapter/fetch/store/query calls, no
+  formatting), `use<Name>.ts` (all state, effects, handlers, adapter/query
+  calls, derived labels; omitted only when a component has zero logic),
+  `<Name>.styles.ts` (every Tailwind class string, semantically named;
+  JSX only composes `styles.*` dynamically), plus `<Name>.constants.ts` /
+  `<Name>.types.ts` when real constants or non-trivial props exist.
+  Server screens (home, categories, category, search, shop) keep data
+  loading server-side: their `use<Name>.ts` exports an async
+  `get<Name>Data()` loader instead of a React hook, so they stay Server
+  Components. Shared form classes and header/footer category links live
+  in `components/shared/`. There is no icon module — icons are emoji.
 - **Backend:** thin controllers, services own logic, constructor DI.
   `process.env` is read only in `apps/api/src/config/env.ts` (Zod-validated,
   crash-early). Consistent error shape via global filter; request logging;
